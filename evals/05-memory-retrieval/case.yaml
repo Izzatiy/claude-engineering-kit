@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: memory-retrieval
+description: Scenario 5. Answer from project memory files with citations and no edits.
+tags: [memory, cheap]
+context:
+  scaffold_script: scaffold.sh

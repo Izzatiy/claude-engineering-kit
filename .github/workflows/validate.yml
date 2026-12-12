@@ -1,0 +1,55 @@
+name: validate
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: read the repository, nothing else. No secrets are used by this workflow.
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # First-party GitHub action. Dependabot (.github/dependabot.yml) proposes updates;
+      # pin to a full commit SHA once you have verified it (see SECURITY.md).
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Static validation (manifests, agents, skills, routing, hooks, pins, secrets)
+        run: python3 scripts/validate.py
+
+      - name: Unit tests (hooks, settings merge, validator negative tests)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: ShellCheck
+        run: shellcheck -S warning scripts/*.sh scripts/hooks/*.sh evals/*/scaffold.sh
+
+      - name: Cloud setup script is idempotent and never fails
+        run: |
+          export HOME="$(mktemp -d)"
+          bash scripts/setup-cloud.sh
+          cp "$HOME/.claude/settings.json" /tmp/first.json
+          bash scripts/setup-cloud.sh | tee /tmp/second.log
+          grep -q "already up to date" /tmp/second.log
+          cmp /tmp/first.json "$HOME/.claude/settings.json"
+
+      - name: Claude Code plugin validation (pinned CLI, registry integrity checked by npm)
+        run: |
+          npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.346
+          claude plugin validate .
+
+      - name: Build upload zip
+        run: |
+          bash scripts/package-plugin.sh
+          python3 -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('dist/cek-*.zip')[0]); n=z.namelist(); assert '.claude-plugin/plugin.json' in n and not any(x.startswith(('tests/','.github/','evals/results')) for x in n); print(len(n),'files')"

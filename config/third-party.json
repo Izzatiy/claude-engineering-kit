@@ -1,0 +1,62 @@
+{
+  "$comment": "Pinned third-party tools. Consumers: scripts/install-tools.sh (reads pins at runtime), scripts/render_docs.py (renders the pins into scripts/setup-cloud.sh), scripts/validate.py (checks consistency). Every entry stays disabled until the owner approves it; see docs/third-party-evaluation.md. Upgrading = edit version + integrity here after review, run render_docs.py --write, release a new kit version.",
+  "evaluatedOn": "2026-12-12",
+  "tools": {
+    "ccusage": {
+      "status": "adopt-on-approval",
+      "kind": "npm",
+      "package": "ccusage",
+      "version": "20.1.3",
+      "integrity": "sha512-s76173gBeF5uBeQJjqDgfxH24O6iLNAxmU1lS0dhIuXGo44lljUflBv6fDGn0uKA8vJjuSUJt76topodKrU3Vg==",
+      "companions": [
+        {
+          "package": "@ccusage/ccusage-linux-x64",
+          "version": "20.1.3",
+          "integrity": "sha512-m5x46f+sCms6EIKx+QIns5yRcsXQBenQVU73H8fcXItBBsSW/W581lOqCBBx2g97JH4grmCPTou1TICAY+8uyw==",
+          "platform": "linux-x64"
+        }
+      ],
+      "license": "MIT",
+      "env": {"DO_NOT_TRACK": "1", "CCUSAGE_TELEMETRY_DISABLED": "1"},
+      "notes": "Read-only analysis of local Claude Code logs. Run with --offline. Dollar figures are API-equivalent estimates, not your Max bill."
+    },
+    "rtk": {
+      "status": "prepare-requires-approval",
+      "kind": "cargo-git",
+      "repository": "https://github.com/rtk-ai/rtk",
+      "tag": "v1.3.0",
+      "cargoArgs": ["--locked", "--no-default-features"],
+      "license": "Apache-2.0 (OSS edition; the default-features engine and rtk-proxy are BUSL-1.1)",
+      "env": {"RTK_TELEMETRY_DISABLED": "1"},
+      "notes": "Cloud: github.com/rtk-ai/rtk must be reachable (attach the repository read-only or mirror it privately). Never install rtk-proxy and never run `rtk init` (it edits settings); the kit's hooks/hooks.json calls `rtk hook claude` only when CEK_RTK=1."
+    },
+    "context-mode": {
+      "status": "prepare-requires-approval",
+      "kind": "npm-plugin",
+      "package": "context-mode",
+      "version": "2.2.16",
+      "integrity": "sha512-TZ+rYfgI0KfeYkOKZOgsGm3PZG107wyudtZPm8dQ1VNJeYeWd+hrUVBrE9QQafeC3mLHkA8vrwVlcJLIGxOChw==",
+      "pluginId": "context-mode@context-mode",
+      "license": "Elastic-2.0 (source-available)",
+      "notes": "Requires Node >= 24.15 on PATH for its hooks (cloud default is Node 22). Denies large Reads, WebFetch and curl and redirects them to its MCP tools. Overlaps the kit's Bash compression. Never install the Context Mode Gateway (@context-mode/cli)."
+    },
+    "ui-ux-pro-max": {
+      "status": "prepare-requires-approval",
+      "kind": "npm-skill",
+      "package": "ui-ux-pro-max-cli",
+      "version": "2.15.0",
+      "integrity": "sha512-D0J/C40xrzzi5si6ZLtRGbEE5v3QjL7d4wJNnasmP3yfDSrGiuqVCdwQiqCNnIkbqOuVoA/uonR2o1WKXh3urw==",
+      "keepSkill": "ui-ux-pro-max",
+      "license": "MIT",
+      "notes": "Only the core skill is kept (stdlib Python search over bundled CSVs). The bundled design/brand/banner/slides/ui-styling/design-system skills are discarded (some call external image APIs). npm package has no provenance."
+    },
+    "frontend-design": {
+      "status": "adopt",
+      "kind": "official-plugin",
+      "pluginId": "frontend-design@claude-plugins-official",
+      "version": "1.1.1",
+      "license": "Apache-2.0",
+      "notes": "Install at account level from the official Anthropic marketplace (claude.ai/customize/plugins). No code, one skill."
+    }
+  }
+}

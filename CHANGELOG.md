@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-12
+
+### Added
+- Plugin and marketplace manifests (`cek` in marketplace `claude-engineering-kit`).
+- 12 agents with pinned model, effort and tools; routing source of truth in `config/model-routing.json`.
+- 12 skills: ui-ux, token-optimization, intelligent-routing, software-architecture, debugging, code-quality,
+  security, testing, memory-management, profile, init-project, usage-report.
+- Hooks: SessionStart policy/profile/memory index injection; PostToolUse loss-aware Bash output compression;
+  PreToolUse RTK rewrite (inert unless `CEK_RTK=1`).
+- `setup-cloud.sh` (self-contained, idempotent settings merge, optional plugin filter, policy fallback, pinned
+  ccusage), `setup-local.sh`, `update.sh`, `uninstall.sh`, `install-tools.sh` (approval-gated, integrity-checked).
+- Project memory templates and `/cek:init-project`.
+- Validator, unit tests, CI workflow, Dependabot, 7 scenario evals and an A/B benchmark script.
+- Documentation: installation, architecture, routing, profiles, memory, token optimization, third-party
+  evaluation, usage monitoring, compatibility, validation, maintenance, security.

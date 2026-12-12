@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: build-log-analysis
+description: Scenario 6. Find the root cause in a large CI log by searching instead of reading everything.
+tags: [tokens, debugging, cheap]
+context:
+  scaffold_script: scaffold.sh

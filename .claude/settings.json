@@ -1,0 +1,6 @@
+{
+  "claudeMdExcludes": [
+    "**/templates/CLAUDE.md",
+    "**/config/CLAUDE.md"
+  ]
+}

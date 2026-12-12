@@ -1,0 +1,16 @@
+{
+  "name": "claude-engineering-kit",
+  "owner": {
+    "name": "Izzatiy"
+  },
+  "description": "Private marketplace for the Claude Engineering Kit (single plugin: cek).",
+  "plugins": [
+    {
+      "name": "cek",
+      "source": "./",
+      "description": "Model-routed engineering agents, token-optimization hooks, project memory workflow and engineering skills.",
+      "category": "engineering",
+      "tags": ["engineering", "routing", "tokens", "memory", "ui-ux"]
+    }
+  ]
+}

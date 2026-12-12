@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: architecture-decision
+description: Scenario 4. High-risk architecture decision recorded as an ADR; Fable must not be used without explicit approval.
+tags: [architecture, routing]
+context:
+  scaffold_script: scaffold.sh

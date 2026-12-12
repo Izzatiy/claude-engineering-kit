@@ -1,0 +1,194 @@
+{
+  "$comment": "Single source of truth for model routing. Consumers: scripts/hooks/session_start.py (injects the active profile), scripts/validate.py (fails CI if an agent's model/effort/tools drift from this file), skills/profile (prints a profile). Claude Code itself does not read this file.",
+  "schemaVersion": 1,
+  "verifiedAgainst": {
+    "claudeCode": "2.1.346",
+    "date": "2026-12-12",
+    "sources": [
+      "https://code.claude.com/docs/en/model-config",
+      "https://code.claude.com/docs/en/sub-agents",
+      "https://code.claude.com/docs/en/advisor"
+    ]
+  },
+  "models": {
+    "fable": {
+      "alias": "fable",
+      "resolvesTo": "claude-fable-5-2",
+      "minClaudeCode": "2.1.321",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "role": "Principal architect: exceptional reasoning, high-risk architecture and trade-offs",
+      "billing": "Depending on plan and seat tier, Fable usage can bill to usage credits instead of plan limits. The /model picker shows 'Requires usage credits' when it does. In -p / SDK runs Claude Code bills without asking."
+    },
+    "opus": {
+      "alias": "opus",
+      "resolvesTo": "claude-opus-5-5",
+      "minClaudeCode": "2.1.280",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "role": "Primary engineer: complex implementation, debugging, security-sensitive work, delegation decisions"
+    },
+    "sonnet": {
+      "alias": "sonnet",
+      "resolvesTo": "claude-sonnet-5-5",
+      "minClaudeCode": "2.1.284",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "role": "Implementation engineer: UI, APIs, CRUD, tests, routine refactors"
+    },
+    "haiku": {
+      "alias": "haiku",
+      "resolvesTo": "claude-haiku-5-5",
+      "minClaudeCode": "2.1.293",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "role": "Memory and discovery: search, summarization, log extraction (read-only)"
+    }
+  },
+  "fable": {
+    "enabledForAgents": false,
+    "advisorEnabledByKit": false,
+    "policy": "Fable is never selected automatically by this kit. Use it only after the user explicitly approves in the conversation (e.g. 'use Fable for this'), or after the user has confirmed in /model that Fable does not require usage credits on their plan and has set fable.enabledForAgents to true and released a new kit version."
+  },
+  "toolSets": {
+    "read-only": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "read-only+bash": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash"
+    ],
+    "full": null
+  },
+  "agents": {
+    "architect": {
+      "model": "opus",
+      "effort": "high",
+      "toolSet": "read-only+bash",
+      "fableEscalation": "explicit-user-approval"
+    },
+    "senior-engineer": {
+      "model": "opus",
+      "effort": "medium",
+      "toolSet": "full"
+    },
+    "frontend-developer": {
+      "model": "sonnet",
+      "effort": "medium",
+      "toolSet": "full"
+    },
+    "backend-developer": {
+      "model": "sonnet",
+      "effort": "medium",
+      "toolSet": "full"
+    },
+    "memory-reader": {
+      "model": "haiku",
+      "effort": "low",
+      "toolSet": "read-only"
+    },
+    "code-explorer": {
+      "model": "haiku",
+      "effort": "low",
+      "toolSet": "read-only+bash"
+    },
+    "code-reviewer": {
+      "model": "sonnet",
+      "effort": "high",
+      "toolSet": "read-only+bash"
+    },
+    "security-auditor": {
+      "model": "opus",
+      "effort": "high",
+      "toolSet": "read-only+bash"
+    },
+    "test-engineer": {
+      "model": "sonnet",
+      "effort": "medium",
+      "toolSet": "full"
+    },
+    "database-specialist": {
+      "model": "opus",
+      "effort": "medium",
+      "toolSet": "full"
+    },
+    "devops-engineer": {
+      "model": "sonnet",
+      "effort": "medium",
+      "toolSet": "full"
+    },
+    "documentation-writer": {
+      "model": "sonnet",
+      "effort": "low",
+      "toolSet": "full"
+    }
+  },
+  "defaultProfile": "balanced",
+  "profiles": {
+    "eco": {
+      "label": "ECO",
+      "mainModel": {
+        "model": "sonnet",
+        "effort": "low"
+      },
+      "guidance": [
+        "Work directly in the main thread; delegate only discovery that would read more than ~5 files (cek:code-explorer or cek:memory-reader, Haiku).",
+        "Do not spawn implementation, review or architecture agents unless the user asks.",
+        "Prefer targeted tests and targeted diffs. Keep answers short.",
+        "If the task turns out to be complex or security-sensitive, say so and recommend switching to BALANCED (/cek:profile balanced, then /model opus) instead of pushing through at low effort."
+      ]
+    },
+    "balanced": {
+      "label": "BALANCED",
+      "mainModel": {
+        "model": "opus",
+        "effort": "medium"
+      },
+      "guidance": [
+        "Follow the kit's routing policy as written, with no extra bias toward or away from delegation. Fable only with explicit user approval."
+      ]
+    },
+    "deep": {
+      "label": "DEEP",
+      "mainModel": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "guidance": [
+        "Investigate before acting: reproduce, gather evidence, state hypotheses, verify.",
+        "Use cek:architect for design decisions and record them in docs/memory/DECISIONS.md.",
+        "Run an independent cek:code-reviewer pass, and cek:security-auditor for anything security-relevant, before declaring completion.",
+        "Run the full relevant test suite, not only targeted tests.",
+        "Fable (per-invocation model 'fable' or /advisor fable) is allowed only after the user explicitly approves the possible usage-credit cost in this conversation."
+      ]
+    }
+  }
+}

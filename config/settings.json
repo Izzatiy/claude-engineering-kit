@@ -1,0 +1,25 @@
+{
+  "$comment": "Merged into ~/.claude/settings.json by scripts/setup-cloud.sh and scripts/setup-local.sh (scripts/lib/merge_settings.py). Lists are unioned, existing scalar values are never overwritten, a backup is written first. Remove a rule here or in your user settings if a project legitimately needs it.",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(!.env.sample)",
+      "Read(!.env.dist)",
+      "Read(!.env.template)",
+      "Read(*.pem)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(id_rsa)",
+      "Read(id_ecdsa)",
+      "Read(id_ed25519)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.npmrc)",
+      "Read(~/.claude/.credentials.json)"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "Claude Engineering Kit hooks. SessionStart: inject global policy, active profile and project-memory index (scripts/hooks/session_start.py). PreToolUse(Bash): optional RTK command rewriting, a no-op unless CEK_RTK=1 and rtk is installed (scripts/hooks/rtk_rewrite.sh). PostToolUse(Bash): compress noisy successful output while keeping all error/warning lines and saving the full log (scripts/hooks/compress_output.py).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session_start.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/rtk_rewrite.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/compress_output.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
