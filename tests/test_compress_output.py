@@ -93,6 +93,32 @@ class Compression(unittest.TestCase):
         self.assertEqual(rec["cmd"], "npm")
         self.assertGreater(rec["original_chars"], rec["compressed_chars"])
 
+    def test_logs_are_isolated_per_project(self):
+        paths = {}
+        for name in ("alpha", "beta"):
+            project = Path(self.tmp.name) / "work" / name
+            project.mkdir(parents=True)
+            event = bash_event("npm test", vitest_output())
+            event["cwd"] = str(project)
+            result = co.process(event, self.env)
+            footer = result["hookSpecificOutput"]["updatedToolOutput"]["stdout"].rsplit("Full output: ", 1)[1]
+            paths[name] = Path(footer.split(" (grep it)")[0])
+        self.assertNotEqual(paths["alpha"].parent, paths["beta"].parent)
+        self.assertTrue(paths["alpha"].parent.name.startswith("alpha-"))
+        self.assertTrue(paths["beta"].parent.name.startswith("beta-"))
+        for p in paths.values():
+            self.assertEqual(stat.S_IMODE(p.parent.stat().st_mode), 0o700)
+        recs = [json.loads(x) for x in (Path(self.tmp.name) / "compression-stats.jsonl").read_text().splitlines()]
+        self.assertEqual({r["project"].split("-")[0] for r in recs[-2:]}, {"alpha", "beta"})
+
+    def test_logs_never_written_into_the_project(self):
+        project = Path(self.tmp.name) / "work" / "gamma"
+        project.mkdir(parents=True)
+        event = bash_event("npm test", vitest_output())
+        event["cwd"] = str(project)
+        co.process(event, self.env)
+        self.assertEqual(list(project.rglob("*")), [])
+
     def test_warnings_vulnerabilities_ansi(self):
         out = install_output()
         result = co.process(bash_event("npm install", "", stderr=out), self.env)

@@ -10,7 +10,7 @@ claude.ai account ──(Add marketplace: Izzatiy/claude-engineering-kit, Claude
  ├─ PreToolUse(Bash) ─── scripts/hooks/rtk_rewrite.sh ──── no-op unless CEK_RTK=1 and RTK installed
  ├─ PostToolUse(Bash) ── scripts/hooks/compress_output.py ─ compress noisy successful output, keep
  │                                                         errors/warnings, save full log
- ├─ agents/ (12) ─────── model/effort/tools pinned per agent (Haiku / Sonnet / Opus)
+ ├─ agents/ (7) ──────── model/effort/tools pinned per agent (Haiku / Sonnet / Opus)
  └─ skills/ (12) ─────── progressive disclosure: description always, body on use, references on demand
 
  Cloud environment setup script (scripts/setup-cloud.sh, pasted into claude.ai)

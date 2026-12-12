@@ -1,6 +1,6 @@
 ---
 name: token-optimization
-description: "Context and token discipline for long or heavy sessions: search-before-read, line-range reads, log and diff triage, output compression controls, subagent briefing, compaction and fresh-session timing. Use when a session is getting long, outputs are large, or before a broad investigation."
+description: "Context and usage discipline for long or noisy sessions: output handling, compaction, subagent briefs. Use when context grows large."
 ---
 
 # Token and context optimization
@@ -23,7 +23,7 @@ Quality first: never trade away correctness, security warnings, failing-test det
 ## Delegation economics
 - A subagent costs its own context (system prompt + brief + what it reads). Worth it when it reads much more than it returns: broad searches, log digestion, parallel independent tasks. Not worth it for a lookup you can do in 1–3 tool calls.
 - Brief = goal, paths, constraints, output format, word cap. Ask for `path:line` findings, not file dumps.
-- Use Haiku agents (`cek:code-explorer`, `cek:memory-reader`) for discovery; don't spawn Opus agents to search.
+- Use the Haiku `cek:code-explorer` for discovery; don't use Opus agents (including the built-in Explore, which runs on the main model) to search.
 
 ## Session hygiene
 - Switching to unrelated work: suggest `/clear` (after `/rename` if the session may be resumed) or a new session.

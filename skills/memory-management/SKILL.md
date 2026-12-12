@@ -1,6 +1,6 @@
 ---
 name: memory-management
-description: "Project-isolated persistent memory: where durable project knowledge lives (CLAUDE.md, docs/memory/*), how to retrieve it cheaply, when and how to update it after work, and isolation rules between projects. Use when starting work in a repository, before re-investigating, and after significant changes or decisions."
+description: "Read and update durable project memory (docs/memory: index, architecture, decisions, status). Use when recording or looking up project knowledge."
 ---
 
 # Project memory
@@ -28,7 +28,7 @@ Create missing files with `/cek:init-project` (templates live in the kit's `temp
 ## Retrieval (cheap first)
 1. The SessionStart hook shows the start of `docs/memory/MEMORY.md` when it exists.
 2. Open the specific file the index points to; read the relevant section only.
-3. For broad questions across many docs, delegate to `cek:memory-reader` (Haiku) and ask for `path:line` citations.
+3. For broad questions across many docs, delegate to `cek:code-explorer` (Haiku) and ask for `path:line` citations.
 4. If memory contradicts the code, trust the code, then fix the memory.
 
 ## Updating (end of significant work)

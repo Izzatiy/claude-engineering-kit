@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: "Architecture workflow: framing a design decision, comparing options with trade-offs, writing an ADR into docs/memory/DECISIONS.md, and deciding when to consult cek:architect. Use for new services/modules, data-model changes, technology choices, integration patterns, scalability or major refactors."
+description: "Architecture decisions, trade-offs and ADRs. Use for significant design choices, not routine changes."
 ---
 
 # Software architecture workflow
@@ -9,7 +9,7 @@ Scale the effort to the risk. Reversible, local decisions: decide in one paragra
 
 ## 1. Frame
 - Decision to make (one sentence), drivers (requirements, quality attributes: performance, availability, security, cost, operability, team skills), constraints, and what is out of scope.
-- Load existing knowledge: `docs/memory/ARCHITECTURE.md` and `DECISIONS.md` (or ask `cek:memory-reader`). Do not re-decide what is already decided unless a driver changed.
+- Load existing knowledge: `docs/memory/ARCHITECTURE.md` and `DECISIONS.md` (or ask `cek:code-explorer`). Do not re-decide what is already decided unless a driver changed.
 
 ## 2. Options
 - At least two real options plus "do nothing / minimal change". For each: sketch, risks, failure modes, operational cost, migration path, reversibility.

@@ -7,11 +7,11 @@ measured in this repository's cloud VM on 2026-12-12; reproduce them with the co
 
 | # | Mechanism | How | Status |
 |---|---|---|---|
-| 1 | Cheapest reliable model per task | Agent frontmatter pins Haiku (read-only discovery, memory), Sonnet (implementation), Opus (review, architecture, security). Fable never chosen automatically | Implemented and tested (frontmatter validated; runtime: agents load with their models) |
-| 2 | No unnecessary delegation | Policy: do small tasks directly; at most one agent per concern; no automatic multi-agent pipelines | Implemented and tested: no subagent was spawned in any of the 7 eval scenarios |
+| 1 | Cheapest reliable model per task | Agent frontmatter pins Haiku (read-only search and memory questions), Sonnet (implementation, code review), Opus (security review, architecture). Discovery goes to the Haiku `cek:code-explorer`, not the built-in Explore (which runs on the main model, Opus, on a subscription). Fable never chosen automatically | Implemented and tested (frontmatter validated; runtime: agents load with their models) |
+| 2 | No unnecessary delegation or ceremony | Policy: simple tasks directly, with no agents, plan, ADR or review pass; at most one agent per concern; no automatic pipelines | Implemented and tested: no subagent in any of the 7 eval scenarios; the simple-task eval also asserts no plan mode and no skill lookup (passed: 4 turns) |
 | 3 | Bash output compression | PostToolUse hook replaces noisy successful output (passing test lines, progress bars, install chatter, repeated lines) with a summary that keeps every error, warning, failure, security and summary line; the full output is saved to a log the model can open | Implemented and tested: 14,895 → 4,638 characters on a test run with the warning line kept; 2 turns instead of 4 |
-| 4 | Small, budgeted session context | Policy + profile + memory index injected once at session start, capped (largest profile 4,608 characters; validator fails above the cap) | Implemented and tested |
-| 5 | Progressive disclosure | Skills load only descriptions up front (2,839 characters for 12 skills); bodies and references load on use; user-only skills (`profile`, `init-project`, `usage-report`) cost nothing until invoked | Implemented and tested (`claude plugin details`: ~2.4K always-on tokens) |
+| 4 | Small, budgeted session context | Compact policy + one-line profile injected once at session start (1,922 characters), plus the project's memory index only when it exists. Detail lives in skills. The validator fails above set budgets (policy 2,200; session 2,600; agent description 200; skill listing 250; total 5,500 characters) | Implemented and tested |
+| 5 | Progressive disclosure | Skills and agents expose only a one-line description (1,173 + 884 characters); bodies and references load on use; user-only skills (`profile`, `init-project`, `usage-report`) are not listed to the model | Implemented and tested |
 | 6 | Account plugin filter | Disable synced account plugins unrelated to engineering in cloud sessions | Implemented and tested: 36,609 → 24,742 context tokens on this account (−32%) |
 | 7 | Context hygiene rules | Search before reading, read ranges, no pasting logs/diffs/files back, summarise subagent results, `/compact` at task boundaries, `/clear` between unrelated tasks | Implemented (policy); effect not separately measured |
 | 8 | Prompt caching | Stable session prefix (policy first, project data after) so cache hits stay high; statusline shows `cache` hit ratio | Supported according to official documentation; ratio visible at runtime |
@@ -30,16 +30,27 @@ context. The replacement says that it is a summary and where the full log is. Es
 
 ## Measured overhead of the kit
 
-| Configuration (Haiku, one-line prompt, fresh session) | Context tokens |
-|---|---|
-| All 23 synced account plugins (no kit) | 36,609 |
-| 22 unrelated plugins disabled | 24,742 |
-| Filtered + kit | 28,677 |
+Method: a fresh `claude -p` session on Haiku with a one-line prompt in an empty git repository, unrelated account
+plugins disabled. Context tokens are input plus cache-creation plus cache-read tokens of that one request. Repeat
+runs gave identical counts.
 
-The kit itself costs about 3,900 tokens per session (policy, skill and agent descriptions), mostly cached after the
-first turn. In the 7-scenario eval, the kit arm cost $0.015–0.03 (API-equivalent) more per scenario than the bare
-arm: the fixed overhead is visible on tasks that small. The saving mechanisms pay off on long sessions with
-noisy commands, many files and larger tasks, which the eval does not exercise. See [validation.md](validation.md).
+| Configuration (2026-12-12) | Context tokens | Kit overhead |
+|---|---|---|
+| No kit (22 unrelated synced plugins disabled) | 24,782 | — |
+| Kit 1.0.0 as first pushed (12 agents, 4,070-character policy) | 28,774 | 3,992 |
+| Trimmed policy, agent and skill descriptions | 26,693 | 1,911 |
+| Same, 7 agents (released 1.0.0) | 26,432 | **1,650** (−59%) |
+| Same + `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1` (optional) | 26,099 | 1,317 |
+
+Breakdown of the 1,911-token stage: policy hook 694, agent descriptions 737 (12 agents), skill descriptions 480.
+
+For comparison, all 23 synced account plugins on this account cost 36,609 tokens (11,827 more than the filtered
+baseline), so the plugin filter saves far more than the kit costs.
+
+Per task (eval, kit arm only, API-equivalent): simple UI fix $0.045 in 4 turns (previous kit $0.060 in 6 turns;
+no kit $0.041); memory question $0.047 in 5 turns (previous kit $0.056). The overhead is mostly cached after the
+first turn. The saving mechanisms pay off on long sessions with noisy commands and many files, which these short
+evals do not exercise.
 
 ## Reproduce
 

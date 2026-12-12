@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: "Systematic debugging: reproduce, isolate, form and test hypotheses, find the root cause, fix with a regression test. Includes efficient log and stack-trace triage without dumping whole logs into context. Use for bugs, failing tests, crashes, performance regressions and flaky behavior."
+description: "Systematic root-cause debugging with efficient log and stack-trace triage. Use for bugs, failing tests, crashes, build errors, flaky behaviour."
 ---
 
 # Systematic debugging
@@ -33,4 +33,4 @@ description: "Systematic debugging: reproduce, isolate, form and test hypotheses
 - Run the targeted test, then the relevant suite.
 - If the bug revealed a trap others will hit, add one line to `docs/memory/PROJECT-STATUS.md` (known issues) or a project rule.
 
-Escalate to the DEEP profile or `cek:senior-engineer` when the bug spans several systems, involves concurrency/data corruption, or resisted two hypothesis cycles.
+Escalate to the DEEP profile (Opus, high effort) when the bug spans several systems, involves concurrency/data corruption, or resisted two hypothesis cycles.

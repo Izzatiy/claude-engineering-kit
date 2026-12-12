@@ -7,7 +7,7 @@
 | Engineering standards, routing, methodology (global) | The kit plugin (`config/CLAUDE.md`, skills) | Policy at session start; skills on demand |
 | Stack, commands, conventions (per project) | `CLAUDE.md` in the project root | Always (Claude Code loads it) |
 | Memory index (per project) | `docs/memory/MEMORY.md` | First 40 lines / 2,200 chars injected at session start, labelled as project data |
-| Architecture, design system, decisions, status, bugs, debt | `docs/memory/*.md` | On demand: Claude reads the file the index points to, or asks `cek:memory-reader` (Haiku) |
+| Architecture, design system, decisions, status, bugs, debt | `docs/memory/*.md` | On demand: Claude reads the file the index points to, or asks `cek:code-explorer` (Haiku) |
 | Path-specific rules | `.claude/rules/*.md` with `paths:` frontmatter | Only when matching files are touched |
 
 ## Why not the alternatives
@@ -32,7 +32,7 @@
 
 1. `/cek:init-project` once per repository.
 2. Start of work: the index is already in context; open only the relevant file.
-3. Broad questions ("how do payments flow?"): `cek:memory-reader` answers with `path:line` citations.
+3. Broad questions ("how do payments flow?"): `cek:code-explorer` (Haiku) answers with `path:line` citations.
 4. End of significant work: update `PROJECT-STATUS.md`; append ADRs to `DECISIONS.md`; adjust `ARCHITECTURE.md` /
    `DESIGN-SYSTEM.md` when structure changed. Commit with the code or as `docs(memory): ...`.
 5. If memory and code disagree, trust the code and fix the memory.

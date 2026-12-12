@@ -1,6 +1,6 @@
 ---
 name: testing
-description: "Testing strategy and commands: choosing targeted vs full test runs, writing regression tests, test pyramid, flaky-test diagnosis, and stack-specific commands for Vitest/Jest, Playwright, PHPUnit/Pest, pytest, Go and Rust. Use when writing tests, running tests efficiently, or deciding how much verification a change needs."
+description: "Test strategy and test writing (unit, integration, e2e, Playwright). Use when adding or fixing tests."
 ---
 
 # Testing strategy

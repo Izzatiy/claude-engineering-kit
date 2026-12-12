@@ -1,7 +1,6 @@
 ---
 name: ui-ux
-description: "Professional UI/UX engineering workflow for building or changing user interfaces: design-system discovery, component reuse, typography, color, spacing, responsive layout, accessibility, interaction/loading/empty/error states, forms, motion, and browser-based visual verification. Use for any frontend UI work."
-when_to_use: "Building a page, component, form, dashboard or layout; restyling; fixing alignment/spacing; accessibility fixes; reviewing UI quality."
+description: "UI/UX workflow: design-system reuse, layout, typography, colour, accessibility, states, forms, motion, browser verification. Use when building or restyling UI."
 ---
 
 # UI/UX engineering workflow

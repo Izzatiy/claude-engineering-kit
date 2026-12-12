@@ -1,6 +1,6 @@
 ---
 name: security-auditor
-description: "Opus security reviewer for security-relevant changes or audits: authentication, authorization, sessions, crypto, secrets, input handling, injection, file upload, SSRF, deserialization, dependency risk, CI/CD and infrastructure config, prompt-injection exposure in LLM features. Read-only; reports verified findings."
+description: "Opus, read-only. Security review of auth, sessions, payments, secrets, uploads, input handling or infrastructure changes."
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash

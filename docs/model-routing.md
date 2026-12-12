@@ -29,13 +29,8 @@ Effort levels `low`, `medium`, `high`, `xhigh`, `max` exist for all four; the ki
 | `cek:backend-developer` | sonnet | medium | full |
 | `cek:code-explorer` | haiku | low | read-only+bash |
 | `cek:code-reviewer` | sonnet | high | read-only+bash |
-| `cek:database-specialist` | opus | medium | full |
-| `cek:devops-engineer` | sonnet | medium | full |
-| `cek:documentation-writer` | sonnet | low | full |
 | `cek:frontend-developer` | sonnet | medium | full |
-| `cek:memory-reader` | haiku | low | read-only |
 | `cek:security-auditor` | opus | high | read-only+bash |
-| `cek:senior-engineer` | opus | medium | full |
 | `cek:test-engineer` | sonnet | medium | full |
 <!-- END GENERATED: routing-table -->
 
@@ -45,18 +40,23 @@ Effort levels `low`, `medium`, `high`, `xhigh`, `max` exist for all four; the ki
 
 | Agent | Responsibility | Not for |
 |---|---|---|
-| `cek:architect` | High-risk design decisions, trade-offs, ADRs | Routine implementation |
-| `cek:senior-engineer` | Isolated complex subtask (intricate logic, cross-module refactor) | Small edits the main thread can do |
+| `cek:code-explorer` | Find code, call sites, config across many files; answer from project memory with `path:line`; extract errors from big logs. Replaces the built-in Explore, which runs on the main model (Opus) on a subscription | Judging design, editing (read-only, Haiku) |
 | `cek:frontend-developer` | Self-contained UI work; preloads `cek:ui-ux` | Design-system decisions without context |
-| `cek:backend-developer` | Endpoints, services, jobs, validation | Schema design (database-specialist) |
-| `cek:database-specialist` | Schema, migrations, indexing, query plans | Trivial queries |
-| `cek:devops-engineer` | CI/CD, Docker, build tooling | Production deploys (never without authorization) |
+| `cek:backend-developer` | Endpoints, services, jobs, validation, migrations, CI/CD, Docker | Production deploys; schema designs with lasting consequences (flags them) |
 | `cek:test-engineer` | Writing and fixing tests | Deciding product behaviour |
-| `cek:code-reviewer` | Independent review of a finished change | Editing code (read-only) |
+| `cek:code-reviewer` | Independent review of a finished, non-trivial change | Editing code (read-only) |
 | `cek:security-auditor` | Security review of sensitive changes | Editing code (read-only) |
-| `cek:code-explorer` | Locate code and call sites across many files | Judging design (read-only, Haiku) |
-| `cek:memory-reader` | Answer questions from `CLAUDE.md` / `docs/memory/` with citations | Anything outside memory files |
-| `cek:documentation-writer` | READMEs, API docs, changelogs, memory updates | Code changes |
+| `cek:architect` | High-risk design decisions, trade-offs, data and infrastructure architecture, ADRs | Routine implementation |
+
+Why seven: version 1.0.0 originally had twelve agents. Measured in a live session, the twelve agent descriptions cost
+737 tokens in every session. Five of them duplicated another option:
+- `memory-reader`: the same Haiku read-only role as `code-explorer`.
+- `senior-engineer` and `database-specialist`: Opus with full tools, the same as the BALANCED main session.
+- `devops-engineer`: the same model and tools as `backend-developer`.
+- `documentation-writer`: docs are usually written directly.
+
+Their guidance now lives in the remaining agents' bodies, which load only when an agent runs. Fewer, distinct
+options also make routing more predictable.
 
 ## Routing policy (what the session is told)
 
@@ -65,9 +65,10 @@ The policy is injected at session start by the plugin's SessionStart hook ([`con
 1. Do small, clear tasks directly. No delegation for known-location edits of a few files.
 2. Never run multi-agent pipelines by default. Delegate only to keep the main context clean, to parallelize
    independent work, or to get a specialist.
-3. Discovery and memory lookups → Haiku agents. Self-contained routine implementation → Sonnet agents.
-   Complex or security-sensitive work → Opus (main thread or an Opus agent). Reviews → `code-reviewer`
-   (Sonnet, high effort) and `security-auditor` (Opus, high effort) for sensitive areas.
+3. Discovery and memory lookups → `cek:code-explorer` (Haiku), not the built-in Explore. Self-contained
+   routine implementation → Sonnet agents. Complex or security-sensitive work → the main thread (Opus).
+   Reviews → `code-reviewer` (Sonnet, high effort) and `security-auditor` (Opus, high effort) for sensitive areas.
+   Simple tasks get no agents, no plan, no ADR and no review pass.
 4. Briefs contain goal, paths, constraints, output format and a length cap — never the conversation or file dumps.
 5. Fable is never selected automatically.
 

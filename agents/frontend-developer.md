@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: "Sonnet frontend implementer for self-contained UI work: components, pages, forms, responsive layouts, Tailwind/CSS, client state, accessibility fixes, visual polish. Follows the project's existing design system. Do not use for one-line style tweaks the main thread can make directly."
+description: "Sonnet. Self-contained UI work (components, pages, forms, styling) in the project's design system."
 model: sonnet
 effort: medium
 skills:

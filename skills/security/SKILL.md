@@ -1,6 +1,6 @@
 ---
 name: security
-description: "Secure-by-default engineering: authentication/authorization, input validation, injection and XSS prevention, secrets handling, dependency and CI/CD security, file uploads, SSRF, and prompt-injection defense when handling untrusted content or building LLM features. Use when touching security-sensitive code or reviewing for vulnerabilities."
+description: "Secure-coding and security-review checklist (auth, input, secrets, dependencies, OWASP). Use for security-sensitive changes and reviews."
 ---
 
 # Security engineering

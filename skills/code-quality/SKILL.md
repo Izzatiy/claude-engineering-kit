@@ -1,6 +1,6 @@
 ---
 name: code-quality
-description: "Code quality standards and self-review checklist: correctness, readability, naming, error handling, duplication, complexity, performance pitfalls, and project-convention conformance. Use before finishing a non-trivial change or when asked to review or refactor code."
+description: "Code-quality review and refactoring standards: readability, naming, duplication, complexity, error handling. Use when reviewing or refactoring."
 ---
 
 # Code quality checklist

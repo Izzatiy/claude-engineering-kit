@@ -19,6 +19,7 @@ The hook never raises: on any problem it exits 0 without output, so Claude sees 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -163,16 +164,45 @@ def data_dir(env) -> Path:
     return Path(base) if base else Path(env.get("TMPDIR") or "/tmp") / "cek"
 
 
-def save_full_output(env, stdout: str, stderr: str, command: str, tool_use_id: str) -> Path | None:
-    try:
-        d = data_dir(env) / "output-logs"
-        d.mkdir(parents=True, exist_ok=True)
-        os.chmod(d, 0o700)
-        now = time.time()
-        files = sorted(d.glob("*.log"), key=lambda p: p.stat().st_mtime)
-        for i, f in enumerate(files):
-            if now - f.stat().st_mtime > LOG_RETENTION_SECONDS or i < len(files) - LOG_MAX_FILES:
+def project_key(env, event: dict) -> str:
+    """Per-project log namespace, so full outputs of one repository are never stored with another's."""
+    base = env.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or ""
+    if not base:
+        return "unknown-project"
+    real = os.path.realpath(base)
+    name = re.sub(r"[^A-Za-z0-9_.-]", "", os.path.basename(real))[:40] or "root"
+    return f"{name}-{hashlib.sha256(real.encode('utf-8', 'replace')).hexdigest()[:10]}"
+
+
+def _prune(root: Path, now: float) -> None:
+    for f in root.glob("**/*.log"):
+        try:
+            if now - f.stat().st_mtime > LOG_RETENTION_SECONDS:
                 f.unlink(missing_ok=True)
+        except OSError:
+            pass
+    for d in root.iterdir():
+        if d.is_dir():
+            try:
+                d.rmdir()  # only succeeds when empty
+            except OSError:
+                pass
+
+
+def save_full_output(env, stdout: str, stderr: str, command: str, tool_use_id: str,
+                     project: str = "unknown-project") -> Path | None:
+    try:
+        root = data_dir(env) / "output-logs"
+        root.mkdir(parents=True, exist_ok=True)
+        os.chmod(root, 0o700)
+        now = time.time()
+        _prune(root, now)
+        d = root / project
+        d.mkdir(exist_ok=True)
+        os.chmod(d, 0o700)
+        files = sorted(d.glob("*.log"), key=lambda p: p.stat().st_mtime)
+        for f in files[: max(0, len(files) - LOG_MAX_FILES + 1)]:
+            f.unlink(missing_ok=True)
         safe_id = re.sub(r"[^A-Za-z0-9_-]", "", tool_use_id)[-12:] or "out"
         path = d / f"{time.strftime('%Y%m%d-%H%M%S')}-{safe_id}.log"
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -183,13 +213,13 @@ def save_full_output(env, stdout: str, stderr: str, command: str, tool_use_id: s
         return None
 
 
-def record_stats(env, original: int, compressed: int, command: str) -> None:
+def record_stats(env, original: int, compressed: int, command: str, project: str = "unknown-project") -> None:
     try:
         d = data_dir(env)
         d.mkdir(parents=True, exist_ok=True, mode=0o700)
         head = command.strip().split()[0] if command.strip() else ""
         with open(d / "compression-stats.jsonl", "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"ts": int(time.time()), "cmd": os.path.basename(head)[:40],
+            fh.write(json.dumps({"ts": int(time.time()), "project": project, "cmd": os.path.basename(head)[:40],
                                  "original_chars": original, "compressed_chars": compressed}) + "\n")
     except OSError:
         pass
@@ -248,7 +278,8 @@ def process(event: dict, env: dict | None = None) -> dict | None:
     if compressed >= original * MIN_SAVING_RATIO:
         return None
 
-    log_path = save_full_output(env, stdout, stderr, command, str(event.get("tool_use_id", "")))
+    project = project_key(env, event)
+    log_path = save_full_output(env, stdout, stderr, command, str(event.get("tool_use_id", "")), project)
     signal = s_stats["signal_lines"] + e_stats["signal_lines"]
     omitted_signal = s_stats["omitted_signal"] + e_stats["omitted_signal"]
     footer = (
@@ -263,7 +294,7 @@ def process(event: dict, env: dict | None = None) -> dict | None:
     new_resp = dict(resp)
     new_resp["stdout"] = new_stdout + footer
     new_resp["stderr"] = new_stderr
-    record_stats(env, original, compressed + len(footer), command)
+    record_stats(env, original, compressed + len(footer), command, project)
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": new_resp}}
 
 

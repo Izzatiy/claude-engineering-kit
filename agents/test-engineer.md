@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: "Sonnet test specialist: writes and fixes unit, integration, feature and end-to-end tests (Vitest/Jest, Testing Library, Playwright, PHPUnit/Pest, pytest), reproduces bugs with failing tests, diagnoses flaky tests. Do not use just to run an existing test command."
+description: "Sonnet. Write or fix tests for a specified behaviour and run them."
 model: sonnet
 effort: medium
 color: green

@@ -6,7 +6,8 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ### Added
 - Plugin and marketplace manifests (`cek` in marketplace `claude-engineering-kit`).
-- 12 agents with pinned model, effort and tools; routing source of truth in `config/model-routing.json`.
+- 7 agents with pinned model, effort and tools (code-explorer, frontend-developer, backend-developer, test-engineer,
+  code-reviewer, security-auditor, architect); routing source of truth in `config/model-routing.json`.
 - 12 skills: ui-ux, token-optimization, intelligent-routing, software-architecture, debugging, code-quality,
   security, testing, memory-management, profile, init-project, usage-report.
 - Hooks: SessionStart policy/profile/memory index injection; PostToolUse loss-aware Bash output compression;

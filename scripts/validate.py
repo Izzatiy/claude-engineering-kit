@@ -37,6 +37,12 @@ HOOK_EVENTS = {
     "Notification", "Stop", "SubagentStart", "SubagentStop", "PreCompact", "PermissionRequest", "Setup",
 }
 SKILL_DESC_CAP = 1536
+# Always-on overhead budget (characters). Every session pays for these on every turn (mostly cached),
+# so they are capped; detail belongs in skill/agent bodies, which load only when used.
+AGENT_DESC_MAX = 200        # one agent description in the Agent tool listing
+SKILL_LISTING_MAX = 250     # description + when_to_use of one model-invocable skill
+SESSION_BASE_MAX = 2600     # SessionStart policy + profile, before any project memory
+ALWAYS_ON_MAX = 5500        # all of the above together
 SESSION_CONTEXT_CAP = 10000
 SECRET_PATTERNS = [
     ("GitHub token", re.compile(r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}")),
@@ -189,6 +195,9 @@ def check_agents(routing: dict) -> None:
             fail(f"{rel(path)}: unknown frontmatter keys {sorted(unknown - ignored)}")
         if not fm.get("description") or len(str(fm["description"])) < 40:
             fail(f"{rel(path)}: description missing or too short to route on")
+        elif len(str(fm["description"])) > AGENT_DESC_MAX:
+            fail(f"{rel(path)}: description {len(str(fm['description']))} chars > {AGENT_DESC_MAX}; "
+                 "move detail into the agent body (loaded only when the agent runs)")
         model = fm.get("model")
         if model not in known:
             fail(f"{rel(path)}: model '{model}' is not a known alias/ID {sorted(known)}")
@@ -253,6 +262,9 @@ def check_skills() -> None:
             fail(f"{rel(path)}: description + when_to_use = {listing} chars > {SKILL_DESC_CAP} (truncated by Claude Code)")
         if not fm.get("disable-model-invocation"):
             total_desc += listing
+            if listing > SKILL_LISTING_MAX:
+                fail(f"{rel(path)}: always-loaded description {listing} chars > {SKILL_LISTING_MAX}; "
+                     "move detail into the skill body")
         if re.search(r"^!`|\s!`", body, re.M):
             fail(f"{rel(path)}: dynamic `!` command injection is not used in this kit (it aborts without tool grants)")
         for ref in re.findall(r"\(?(references/[A-Za-z0-9_./-]+\.md)", body):
@@ -310,6 +322,23 @@ def check_session_context() -> None:
     elif worst > 7000:
         warn(f"SessionStart context is {worst} chars; leaves little room for the memory index")
     ok(f"session context: largest profile injects {worst} chars (cap {mod.HARD_CAP} < Claude Code limit {SESSION_CONTEXT_CAP})")
+    default_ctx = len(mod.build_context({"cwd": "/nonexistent"}))
+    agents = 0
+    for path in sorted((ROOT / "agents").glob("*.md")):
+        fm, _ = parse_frontmatter(path)
+        agents += len(str((fm or {}).get("description") or ""))
+    skills = 0
+    for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        fm, _ = parse_frontmatter(path)
+        if fm and not fm.get("disable-model-invocation"):
+            skills += len(str(fm.get("description") or "")) + len(str(fm.get("when_to_use") or ""))
+    total = default_ctx + agents + skills
+    if default_ctx > SESSION_BASE_MAX:
+        fail(f"default session context {default_ctx} chars > {SESSION_BASE_MAX}; move policy detail into skills")
+    if total > ALWAYS_ON_MAX:
+        fail(f"always-on overhead {total} chars > {ALWAYS_ON_MAX} (policy {default_ctx}, agents {agents}, skills {skills})")
+    ok(f"always-on overhead: {total} chars (policy+profile {default_ctx}, agent descriptions {agents}, "
+       f"skill listing {skills}; budget {ALWAYS_ON_MAX})")
 
 
 def check_generated() -> None:
@@ -392,8 +421,8 @@ def check_shell() -> None:
 
 def check_policy() -> None:
     policy = (ROOT / "config" / "CLAUDE.md").read_text()
-    if len(policy) > 6000:
-        warn(f"config/CLAUDE.md is {len(policy)} chars; keep the always-loaded policy lean")
+    if len(policy) > 2200:
+        fail(f"config/CLAUDE.md is {len(policy)} chars > 2200; keep the always-loaded policy lean (details go in skills)")
     for phrase in ("untrusted", "secret", "Fable"):
         if phrase.lower() not in policy.lower():
             fail(f"config/CLAUDE.md: expected the policy to mention '{phrase}'")

@@ -4,13 +4,14 @@ Centralized cloud-first AI engineering infrastructure for Claude Code: intellige
 optimization, UI/UX development, persistent project memory and software engineering automation.
 
 One private repository, delivered to every Claude Code session on your account (local and cloud) as an
-account-level plugin. No API keys, no proxies, no extra paid usage.
+account-level plugin. No API keys, no proxies, no extra paid usage. Measured fixed cost: about 1,650 context tokens
+per session, with simple tasks handled directly (no agents, no plan, no review pass).
 
 ## What you get
 
 | Component | Contents |
 |---|---|
-| 12 agents | Haiku for read-only discovery and memory, Sonnet for implementation, Opus for review, architecture, security and complex work. Model, effort and tools are pinned per agent and validated in CI. Fable is never chosen automatically |
+| 7 agents | Haiku for read-only search and memory questions (instead of the built-in Explore, which runs on Opus); Sonnet for UI, backend/CI and test implementation and for code review; Opus for security review and architecture. Model, effort and tools are pinned per agent and validated in CI. Fable is never chosen automatically |
 | 12 skills | `ui-ux`, `token-optimization`, `intelligent-routing`, `software-architecture`, `debugging`, `code-quality`, `security`, `testing`, `memory-management`; user commands `/cek:profile`, `/cek:init-project`, `/cek:usage-report` |
 | 3 hooks | Session policy + profile + project memory index (SessionStart); loss-aware Bash output compression (PostToolUse); optional RTK rewrite (PreToolUse, off by default) |
 | Cloud setup script | Merges a secret-protecting deny list into `~/.claude/settings.json` without overwriting your settings; optional plugin filter, policy fallback and pinned ccusage |
@@ -53,7 +54,7 @@ Details, fallbacks and the scripted local installation: [docs/installation.md](d
 
 ```
 .claude-plugin/   plugin.json, marketplace.json
-agents/           12 specialist agents
+agents/           7 specialist agents
 skills/           12 skills (SKILL.md + references/scripts loaded on demand)
 hooks/            hooks.json
 config/           model-routing.json (source of truth), CLAUDE.md (policy), settings.json (deny rules), third-party.json (pins)

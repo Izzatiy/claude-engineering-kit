@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: simple-ui-alignment
-description: Scenario 1. A one-line CSS fix must be done directly, without subagents or multi-agent workflows.
+description: Scenario 1. A one-line CSS fix must be done directly, without subagents, plan mode or skill lookups.
 tags: [routing, ui, cheap]
 context:
   scaffold_script: scaffold.sh

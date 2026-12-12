@@ -89,6 +89,7 @@ CEK_PROFILE=balanced
 | `CEK_COMPRESS_MIN_CHARS` | integer, default `6000` | Smallest output the hook compresses |
 | `CEK_SESSION_CONTEXT` | `off` | Disable SessionStart policy injection |
 | `CEK_RTK` | `1` | Enable the RTK bridge hook (only if RTK was installed after approval) |
+| `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS` | `1` (optional, Claude Code setting) | Removes the built-in Explore and Plan agents. On a subscription they run on the main model (Opus); without them, searches go to the kit's Haiku `cek:code-explorer` or happen directly. Measured: −333 context tokens per session. Trade-off: no built-in Plan agent in plan mode |
 
 Never put secrets in environment variables: they are stored in plain text and readable by anyone using the environment.
 For API keys use the environment's network secrets (the agent proxy injects them into requests to one host).

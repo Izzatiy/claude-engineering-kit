@@ -15,14 +15,13 @@ Then tell the user, in two lines, which commands enforce the model and effort pa
 <!-- BEGIN GENERATED: profiles -->
 ## ECO
 Main model: `sonnet`, effort `low` (enforce with `/model sonnet` and `/effort low`).
-- Work directly in the main thread; delegate only discovery that would read more than ~5 files (cek:code-explorer or cek:memory-reader, Haiku).
+- Work directly in the main thread; delegate only discovery that would read more than ~5 files (cek:code-explorer, Haiku).
 - Do not spawn implementation, review or architecture agents unless the user asks.
 - Prefer targeted tests and targeted diffs. Keep answers short.
 - If the task turns out to be complex or security-sensitive, say so and recommend switching to BALANCED (/cek:profile balanced, then /model opus) instead of pushing through at low effort.
 
 ## BALANCED (default)
 Main model: `opus`, effort `medium` (enforce with `/model opus` and `/effort medium`).
-- Follow the kit's routing policy as written, with no extra bias toward or away from delegation. Fable only with explicit user approval.
 
 ## DEEP
 Main model: `opus`, effort `high` (enforce with `/model opus` and `/effort high`).

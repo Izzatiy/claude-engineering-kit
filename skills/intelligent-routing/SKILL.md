@@ -1,6 +1,6 @@
 ---
 name: intelligent-routing
-description: "Model-routing policy for this kit: when to work directly vs delegate, which cek agent and model (Haiku, Sonnet, Opus, optional Fable) fits a task, effort levels, advisor use, and how to brief subagents. Use when planning a multi-step task or deciding whether and to whom to delegate."
+description: "Detailed model and agent routing rules and the delegation brief template. Use before delegating non-trivial work."
 ---
 
 # Intelligent routing
@@ -9,11 +9,13 @@ Principle: the least expensive model that completes the task reliably, with as l
 
 ## Decision procedure
 1. **Can I do it directly in a few tool calls?** Do it. (Typo, small fix, one-file change, answering from context.)
-2. **Does it require reading many files or a big log just to find something?** `cek:code-explorer` or `cek:memory-reader` (Haiku) with a precise question.
-3. **Is it a self-contained routine implementation** that would fill the main context? Sonnet specialist (`frontend-developer`, `backend-developer`, `test-engineer`, `devops-engineer`, `documentation-writer`).
-4. **Is it complex, cross-cutting or security-sensitive?** Keep it in the main thread (Opus) or use `cek:senior-engineer` / `cek:database-specialist` for an isolated part.
+2. **Does it require reading many files or a big log just to find something?** `cek:code-explorer` (Haiku) with a precise question; it also answers questions from project memory. Prefer it to the built-in `Explore` agent: on a Claude subscription Explore runs on the main conversation's model (Opus), so the same search costs several times more.
+3. **Is it a self-contained routine implementation** that would fill the main context? Sonnet specialist (`cek:frontend-developer`, `cek:backend-developer` for APIs, migrations, CI and Docker, `cek:test-engineer`).
+4. **Is it complex, cross-cutting or security-sensitive?** Keep it in the main thread (Opus). In ECO, recommend switching to BALANCED rather than pushing through on a light model.
 5. **Is it a high-risk, hard-to-reverse design decision?** `cek:architect` (Opus, high effort). Fable only after explicit user approval.
 6. **Is the change non-trivial and done?** `cek:code-reviewer`; add `cek:security-auditor` for sensitive areas. Skip review for trivial changes.
+
+Never plan, write an ADR or run a review for a simple, clear task: those steps cost more than the task. Planning is for multi-step work whose approach is genuinely uncertain.
 
 Run independent subtasks in parallel (several Agent calls in one message). Do not chain agents whose outputs you could produce directly.
 
@@ -25,13 +27,8 @@ Run independent subtasks in parallel (several Agent calls in one message). Do no
 | `cek:backend-developer` | sonnet | medium | full |
 | `cek:code-explorer` | haiku | low | read-only+bash |
 | `cek:code-reviewer` | sonnet | high | read-only+bash |
-| `cek:database-specialist` | opus | medium | full |
-| `cek:devops-engineer` | sonnet | medium | full |
-| `cek:documentation-writer` | sonnet | low | full |
 | `cek:frontend-developer` | sonnet | medium | full |
-| `cek:memory-reader` | haiku | low | read-only |
 | `cek:security-auditor` | opus | high | read-only+bash |
-| `cek:senior-engineer` | opus | medium | full |
 | `cek:test-engineer` | sonnet | medium | full |
 <!-- END GENERATED: routing-table -->
 

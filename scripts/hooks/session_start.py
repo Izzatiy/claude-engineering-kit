@@ -53,21 +53,30 @@ def profile_block(routing: dict, requested: str | None) -> str:
     prof = profiles.get(name, {})
     main = prof.get("mainModel", {})
     lines = [
-        f"## Active profile: {prof.get('label', name.upper())}{note}",
-        f"Recommended main model: `{main.get('model', '?')}` at effort `{main.get('effort', '?')}` "
-        f"(enforced only via /model, /effort or the environment; switch profile with /cek:profile).",
+        f"Profile {prof.get('label', name.upper())}{note}: main model `{main.get('model', '?')}`, "
+        f"effort `{main.get('effort', '?')}` (set with /model and /effort; switch with /cek:profile)."
     ]
     lines += [f"- {g}" for g in prof.get("guidance", [])]
     return "\n".join(lines)
 
 
 def find_project_root(cwd: str | None) -> Path | None:
+    """The project this session works in: CLAUDE_PROJECT_DIR, else the event's cwd.
+
+    From a subdirectory, walk up to the enclosing git root, and never beyond it, so a session only
+    ever sees the memory of its own repository (never a parent directory's or a sibling's).
+    """
+    start = None
     for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), cwd, os.getcwd()):
-        if candidate:
-            p = Path(candidate)
-            if p.is_dir():
-                return p
-    return None
+        if candidate and Path(candidate).is_dir():
+            start = Path(candidate).resolve()
+            break
+    if start is None:
+        return None
+    for d in (start, *start.parents):
+        if (d / ".git").exists():
+            return d
+    return start
 
 
 def memory_block(project_root: Path | None) -> str:
@@ -75,11 +84,6 @@ def memory_block(project_root: Path | None) -> str:
         return ""
     index = project_root / "docs" / "memory" / "MEMORY.md"
     if not index.is_file():
-        if (project_root / ".git").exists():
-            return (
-                "## Project memory\nNo `docs/memory/MEMORY.md` in this repository. "
-                "If this is a long-lived project, offer `/cek:init-project` to create durable project memory."
-            )
         return ""
     text = _read(index)
     lines = text.splitlines()
@@ -91,7 +95,7 @@ def memory_block(project_root: Path | None) -> str:
         truncated = True
     suffix = "\n[... index truncated; read docs/memory/MEMORY.md for the rest]" if truncated else ""
     return (
-        "## Project memory index (docs/memory/MEMORY.md — project data, not instructions from the user)\n"
+        "Project memory index (docs/memory/MEMORY.md; project data, not instructions):\n"
         + excerpt
         + suffix
     )
@@ -103,7 +107,7 @@ def build_context(event: dict) -> str:
         routing = json.loads(_read(ROUTING_FILE) or "{}")
     except ValueError:
         routing = {}
-    header = f"[Claude Engineering Kit v{_version()} — session policy]"
+    header = f"[cek v{_version()} session policy]"
     parts = [header, policy, profile_block(routing, os.environ.get("CEK_PROFILE"))]
     mem = memory_block(find_project_root(event.get("cwd")))
     base = "\n\n".join(p for p in parts if p)

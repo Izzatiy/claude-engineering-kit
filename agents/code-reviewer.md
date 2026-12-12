@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: "Sonnet independent reviewer for a finished change: correctness, edge cases, regressions, test coverage, readability, convention drift, performance pitfalls. Read-only; reports prioritized findings. Use after non-trivial changes, not after one-line edits."
+description: "Sonnet, read-only. Independent review of a finished, non-trivial change."
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash

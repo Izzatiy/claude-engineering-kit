@@ -11,7 +11,7 @@ recorded here as a hygiene signal.
 
 | Tool | Version pinned | What it does | Decision | Status in the kit |
 |---|---|---|---|---|
-| Native subagents (model/effort/tools frontmatter) | Claude Code ≥ 2.1.323 | Per-agent model routing | **Adopt** | Implemented: 12 agents |
+| Native subagents (model/effort/tools frontmatter) | Claude Code ≥ 2.1.323 | Per-agent model routing | **Adopt** | Implemented: 7 agents |
 | Native project memory (CLAUDE.md, `.claude/rules/`, repo docs) | — | Durable, reviewable, per-project | **Adopt** | Implemented: templates + `/cek:init-project` + SessionStart index |
 | anthropics/claude-plugins-official `frontend-design` | 1.1.1 | Official aesthetic-direction skill, no code | **Adopt** (account plugin, not vendored) | Already synced on the account; the policy invokes it for UI work |
 | ccusage | 20.1.3 (+ `@ccusage/ccusage-linux-x64` 20.1.3), verified | Usage and 5-hour block reports from local logs | **Adopt on approval** | `install-tools.sh ccusage --approved`; `INSTALL_CCUSAGE=1` in setup-cloud; telemetry off, `--offline` |

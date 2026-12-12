@@ -52,7 +52,7 @@ class Validate(unittest.TestCase):
         self.assertFails("differ from routing config")
 
     def test_read_only_agent_gains_write(self):
-        self.edit("agents/memory-reader.md", "tools: Read, Grep, Glob", "tools: Read, Grep, Glob, Write")
+        self.edit("agents/code-explorer.md", "tools: Read, Grep, Glob, Bash", "tools: Read, Grep, Glob, Bash, Write")
         self.assertFails("differ from toolSet")
 
     def test_fable_agent_blocked(self):
@@ -89,6 +89,18 @@ class Validate(unittest.TestCase):
     def test_dynamic_injection_in_skill(self):
         self.edit("skills/debugging/SKILL.md", "# ", "Context: !`git status`\n\n# ")
         self.assertFails("dynamic `!` command injection")
+
+    def test_long_agent_description_fails(self):
+        self.edit("agents/test-engineer.md", 'description: "', 'description: "' + "y" * 220)
+        self.assertFails("description")
+
+    def test_long_skill_listing_fails(self):
+        self.edit("skills/testing/SKILL.md", 'description: "', 'description: "' + "z" * 300)
+        self.assertFails("always-loaded description")
+
+    def test_policy_budget_fails(self):
+        self.edit("config/CLAUDE.md", "# Engineering policy", "# Engineering policy\n" + "w " * 1500)
+        self.assertFails("CLAUDE.md")
 
     def test_skill_description_cap(self):
         self.edit("skills/debugging/SKILL.md", 'description: "', 'description: "' + "x" * 1600)
