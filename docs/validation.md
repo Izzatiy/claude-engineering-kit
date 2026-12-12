@@ -13,6 +13,7 @@ Claude; "runtime" means observed in a real Claude Code session.
 | `claude plugin validate .` | Passed (also without credentials) |
 | `python3 scripts/render_docs.py --check` | Generated sections current |
 | `setup-cloud.sh` idempotency (second run makes no change) | Passed |
+| GitHub Actions `validate` workflow (all of the above + zip build) | Passed on the first push (run 49027719379) |
 
 ## Runtime checks
 
@@ -24,6 +25,7 @@ Claude; "runtime" means observed in a real Claude Code session.
 | SessionStart hook in a real session (`--plugin-dir`, Haiku) | Policy and profile injected (session answered with the active profile) |
 | PostToolUse compression in a real session | 14,895 → 4,638 characters, warning line kept, full log saved; 2 turns vs 4 when Claude Code persisted the output itself |
 | Output above Claude Code's ~30,000-character inline limit | Hook now leaves it alone (observed: Claude Code shows its persisted preview, not a hook replacement) |
+| `scripts/package-plugin.sh` → `dist/cek-1.0.0.zip` (68 files), extracted and checked with `claude plugin validate` | Passed |
 | `install-tools.sh verify` ccusage / context-mode / ui-ux-pro-max | sha512 matches the pins; nothing installed |
 | Context overhead (Haiku, one-line prompt) | 36,609 tokens with all 23 synced account plugins; 24,742 with 22 unrelated plugins disabled; 28,677 with the kit added |
 
@@ -49,7 +51,6 @@ overhead of $0.015–0.03 per session (+32% to +46% on tasks this small). n = 1 
 
 - Installing the kit through the claude.ai account marketplace and its sync into a new cloud session (needs the
   manual account steps; tested instead with `--plugin-dir` and a directory marketplace).
-- `scripts/package-plugin.sh` before the first commit (it packages tracked files only).
 - Approval-gated third-party installs (RTK build, Context Mode, UI/UX Pro Max, ccusage) and the RTK hook path.
 - The status line inside the cloud UI (tested locally with sample JSON).
 - The `ui-ux` screenshot script against a running app (Playwright and Chromium are present; no app was served).

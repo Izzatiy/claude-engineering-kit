@@ -22,7 +22,7 @@ account-level plugin. No API keys, no proxies, no extra paid usage.
 1. **Account:** claude.ai → Customize → Plugins → Add → Add marketplace → `Izzatiy/claude-engineering-kit`
    (connect GitHub and grant the Claude GitHub App access to this repository only) → add **cek**.
 2. **Cloud environment:** paste [`scripts/setup-cloud.sh`](scripts/setup-cloud.sh) as the environment's setup
-   script. Optional variables: `CEK_PROFILE=BALANCED`.
+   script. Optional variables: `CEK_PROFILE=balanced`.
 3. **Each project:** run `/cek:init-project` once and commit the files it creates.
 
 Local machine only (does not reach cloud sessions; needs git access to this private repository), in Claude Code:
