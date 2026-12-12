@@ -22,7 +22,7 @@ jobs:
     steps:
       # First-party GitHub action. Dependabot (.github/dependabot.yml) proposes updates;
       # pin to a full commit SHA once you have verified it (see SECURITY.md).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
