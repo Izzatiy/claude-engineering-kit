@@ -1,7 +1,7 @@
 # Implementation report: Claude Engineering Kit 1.0.0
 
-Date: 2026-12-13 (first build 2026-12-12). Branches: `main` and `claude/amazing-faraday-v0rija` (identical at release),
-tag `v1.0.0`.
+Date: 2026-12-13 (first build 2026-12-12). Branches: `main` and `claude/amazing-faraday-v0rija` (identical at release).
+Tag `v1.0.0`: to be created by the owner (23).
 
 Labels: **[T]** implemented and tested · **[I]** implemented, not runtime-tested · **[D]** supported according to official
 documentation · **[M]** requires manual account configuration · **[U]** unsupported or unavailable.
@@ -9,9 +9,9 @@ documentation · **[M]** requires manual account configuration · **[U]** unsupp
 ## 1. Repository
 
 `https://github.com/Izzatiy/claude-engineering-kit`, private (verified through the GitHub API). `main` holds the
-release and `v1.0.0` tags it; the work branch `claude/amazing-faraday-v0rija` is identical. GitHub refused, through this
-session's proxy, every repository-settings write: the default branch is still the work branch, the description is
-empty and `main` has no protection (manual steps in 23).
+release; the work branch `claude/amazing-faraday-v0rija` is identical. This session's proxy refused the tag push (git
+and API) and every repository-settings write: there is no `v1.0.0` tag yet, the default branch is still the work
+branch, the description is empty and `main` has no protection (manual steps in 23).
 
 ## 2. Structure
 
@@ -276,6 +276,9 @@ See [usage-monitoring.md](usage-monitoring.md).
 
 ## 23. Remaining manual actions
 
+0. **Tag:** create `v1.0.0` on the current `main` commit (CI green): GitHub → Releases → Draft a new release →
+   tag `v1.0.0`, target `main`; or `git tag -a v1.0.0 origin/main -m "Claude Engineering Kit 1.0.0"` and
+   `git push origin v1.0.0` from a clone. The session proxy refused tag writes.
 1. **Default branch:** set `main` as the default branch (Settings → General → Default branch). The session proxy
    refused this write. `main` and the work branch are identical, so nothing is lost either way.
 2. **Branch protection:** protect `main` (Settings → Rules → Rulesets, or Branches): require a pull request and the
