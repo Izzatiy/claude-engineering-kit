@@ -5,7 +5,8 @@
 #   scripts/install-tools.sh verify <tool>                # download + integrity check only, installs nothing
 #   scripts/install-tools.sh <tool> [--approved] [opts]   # without --approved: print the plan only
 #
-# Tools: ccusage | rtk | context-mode | ui-ux-pro-max
+# Tools: ccusage. context-mode, ui-ux-pro-max and rtk were rejected in review (config/third-party.json,
+# docs/third-party-evaluation.md) and are refused; re-enabling one takes a reviewed change to that file.
 # Options:
 #   --prefix DIR        install root (default: /opt/cek-tools as root, ~/.local/share/cek-tools otherwise)
 #   --bin DIR           where launchers go (default: /usr/local/bin as root, ~/.local/bin otherwise)
@@ -14,7 +15,7 @@
 #
 # Guarantees: exact pinned versions; npm tarballs are verified against the pinned sha512 before
 # anything is extracted; npm lifecycle scripts are never run; nothing is piped into a shell;
-# no settings file is modified (RTK's own `rtk init` is never called). Requires python3.
+# no settings file is modified. Requires python3.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -97,18 +98,6 @@ EOF
   note "installed ccusage $ver. Try: ccusage daily --offline   (dollar figures are API-equivalent estimates)"
 }
 
-install_rtk() {
-  local repo tag args
-  repo="$(pin rtk repository)"; tag="$(pin rtk tag)"; args="$(pin rtk cargoArgs)"
-  command -v cargo >/dev/null || die "cargo is required (rustup.rs or distro package)"
-  plan_or_go "cargo install --git $repo --tag $tag $args --root $PREFIX/rtk rtk  (OSS edition; never rtk-proxy, never 'rtk init')"
-  # shellcheck disable=SC2086
-  RTK_TELEMETRY_DISABLED=1 cargo install --git "$repo" --tag "$tag" $args --root "$PREFIX/rtk" rtk \
-    || die "cargo install failed. In cloud sessions github.com/rtk-ai/rtk must be reachable (attach it read-only or mirror it)."
-  mkdir -p "$BIN"; ln -sf "$PREFIX/rtk/bin/rtk" "$BIN/rtk"
-  note "installed rtk $tag. Enable the kit's hook with CEK_RTK=1 (environment variable). Check savings with: rtk gain"
-}
-
 install_context_mode() {
   local ver integ tmp tgz dir
   ver="$(pin context-mode version)"; integ="$(pin context-mode integrity)"
@@ -153,11 +142,26 @@ verify_only() {
       npm_fetch @ccusage/ccusage-linux-x64 "$(pin ccusage companions.0.version)" "$(pin ccusage companions.0.integrity)" "$tmp" >/dev/null ;;
     context-mode|ui-ux-pro-max)
       npm_fetch "$(pin "$t" package)" "$(pin "$t" version)" "$(pin "$t" integrity)" "$tmp" >/dev/null ;;
-    rtk) die "rtk is built from a git tag; there is no tarball hash to verify (see docs/third-party-evaluation.md)" ;;
     *) die "unknown tool '$t'" ;;
   esac
   note "$t: integrity OK (downloaded to a temp dir and deleted; nothing installed)"
 }
+
+rejected_reason() { # prints the review verdict and exits 3 if <tool> is marked rejected
+  python3 -I - "$PINS" "$1" <<'PY'
+import json, sys
+t = json.load(open(sys.argv[1]))["tools"].get(sys.argv[2], {})
+if t.get("status") == "rejected":
+    print(t.get("rejectedBecause", "rejected in review"))
+    sys.exit(3)
+PY
+}
+
+case "$TOOL" in
+  list|"") ;;
+  verify) reason="$(rejected_reason "${VERIFY_TARGET:-}")" || die "${VERIFY_TARGET:-} was rejected in review: $reason" ;;
+  *) reason="$(rejected_reason "$TOOL")" || die "$TOOL was rejected in review: $reason See docs/third-party-evaluation.md." ;;
+esac
 
 case "$TOOL" in
   list)
@@ -169,7 +173,6 @@ PY
     ;;
   verify) verify_only "${VERIFY_TARGET:-}" ;;
   ccusage) install_ccusage ;;
-  rtk) install_rtk ;;
   context-mode) install_context_mode ;;
   ui-ux-pro-max) install_uupm ;;
   frontend-design) note "frontend-design is an official plugin: install it at claude.ai/customize/plugins (Anthropic marketplace) or: claude plugin install frontend-design@claude-plugins-official" ;;

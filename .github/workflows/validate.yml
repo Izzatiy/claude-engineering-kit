@@ -33,7 +33,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: ShellCheck
-        run: shellcheck -S warning scripts/*.sh scripts/hooks/*.sh evals/*/scaffold.sh
+        run: shellcheck -S warning scripts/*.sh evals/*/scaffold.sh
 
       - name: Cloud setup script is idempotent and never fails
         run: |

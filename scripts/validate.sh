@@ -8,7 +8,7 @@ status=0
 echo "== static validation"; python3 scripts/validate.py || status=1
 echo "== unit tests"; python3 -m unittest discover -s tests -q || status=1
 if command -v shellcheck >/dev/null; then
-  echo "== shellcheck"; shellcheck -S warning scripts/*.sh scripts/hooks/*.sh evals/*/scaffold.sh || status=1
+  echo "== shellcheck"; shellcheck -S warning scripts/*.sh evals/*/scaffold.sh || status=1
 else
   echo "== shellcheck: not installed, skipped"
 fi

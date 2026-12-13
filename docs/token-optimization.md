@@ -11,11 +11,11 @@ measured in this repository's cloud VM on 2026-12-12; reproduce them with the co
 | 2 | No unnecessary delegation or ceremony | Policy: simple tasks directly, with no agents, plan, ADR or review pass; at most one agent per concern; no automatic pipelines | Implemented and tested: no subagent in any of the 7 eval scenarios; the simple-task eval also asserts no plan mode and no skill lookup (passed: 4 turns) |
 | 3 | Bash output compression | PostToolUse hook replaces noisy successful output (passing test lines, progress bars, install chatter, repeated lines) with a summary that keeps every error, warning, failure, security and summary line; the full output is saved to a log the model can open | Implemented and tested: 14,895 → 4,638 characters on a test run with the warning line kept; 2 turns instead of 4 |
 | 4 | Small, budgeted session context | Compact policy + one-line profile injected once at session start (1,922 characters), plus the project's memory index only when it exists. Detail lives in skills. The validator fails above set budgets (policy 2,200; session 2,600; agent description 200; skill listing 250; total 5,500 characters) | Implemented and tested |
-| 5 | Progressive disclosure | Skills and agents expose only a one-line description (1,173 + 884 characters); bodies and references load on use; user-only skills (`profile`, `init-project`, `usage-report`) are not listed to the model | Implemented and tested |
+| 5 | Progressive disclosure | Skills and agents expose only a one-line description (1,173 + 837 characters); bodies and references load on use; user-only skills (`profile`, `init-project`, `usage-report`) are not listed to the model | Implemented and tested |
 | 6 | Account plugin filter | Disable synced account plugins unrelated to engineering in cloud sessions | Implemented and tested: 36,609 → 24,742 context tokens on this account (−32%) |
 | 7 | Context hygiene rules | Search before reading, read ranges, no pasting logs/diffs/files back, summarise subagent results, `/compact` at task boundaries, `/clear` between unrelated tasks | Implemented (policy); effect not separately measured |
 | 8 | Prompt caching | Stable session prefix (policy first, project data after) so cache hits stay high; statusline shows `cache` hit ratio | Supported according to official documentation; ratio visible at runtime |
-| 9 | RTK command rewriting | Optional, see [third-party-evaluation.md](third-party-evaluation.md) | Implemented but not runtime-tested (requires approval to install) |
+| 9 | RTK command rewriting | Rejected after hands-on review: savings only on small outputs, and its rewrite escaped a deny rule (see [third-party-evaluation.md](third-party-evaluation.md)) | Tested; not shipped |
 
 ## What is never hidden
 

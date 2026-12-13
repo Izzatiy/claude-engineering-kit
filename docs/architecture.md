@@ -7,7 +7,6 @@ claude.ai account ──(Add marketplace: Izzatiy/claude-engineering-kit, Claude
  ├─ SessionStart hook ── scripts/hooks/session_start.py ── injects config/CLAUDE.md policy
  │                                                         + active profile (CEK_PROFILE)
  │                                                         + head of the project's docs/memory/MEMORY.md
- ├─ PreToolUse(Bash) ─── scripts/hooks/rtk_rewrite.sh ──── no-op unless CEK_RTK=1 and RTK installed
  ├─ PostToolUse(Bash) ── scripts/hooks/compress_output.py ─ compress noisy successful output, keep
  │                                                         errors/warnings, save full log
  ├─ agents/ (7) ──────── model/effort/tools pinned per agent (Haiku / Sonnet / Opus)
@@ -29,7 +28,7 @@ claude.ai account ──(Add marketplace: Izzatiy/claude-engineering-kit, Claude
 | Self-contained setup script with generated blocks | Works without access to the private repo; `render_docs.py` keeps embedded settings/policy/pins in sync; CI checks drift | Fetching config at setup time |
 | Project memory in the project repository | Cloud VMs are ephemeral; auto memory is machine-local; repository files are versioned, reviewed and isolated per project | `autoMemoryDirectory` (needs workspace trust, absolute path), third-party memory daemons (claude-mem) |
 | Routing as agent frontmatter + policy | Model, effort and tools are enforced per agent; no proxy, no API key, no hooks needed | model-router hooks, Pantheon (see third-party evaluation) |
-| Output compression after the fact (PostToolUse) | Never changes the command, keeps every error/warning line, saves the full log; inert for failed commands | Rewriting commands for every Bash call (RTK; offered as opt-in) |
+| Output compression after the fact (PostToolUse) | Never changes the command, keeps every error/warning line, saves the full log; inert for failed commands | Rewriting commands before they run (RTK): a rewrite changes what permission rules judge, and one was verified to escape a deny rule |
 | One source of truth for routing (`config/model-routing.json`) | Validation fails CI when an agent drifts; docs and the profile skill are generated | Hand-maintained tables |
 
 ## Components and consumers

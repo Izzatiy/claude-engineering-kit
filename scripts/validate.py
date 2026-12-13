@@ -303,6 +303,12 @@ def check_hooks() -> None:
                     fail(f"hooks.json: {event} timeout must be a number of seconds")
                 if "curl" in cmd or "wget" in cmd:
                     fail(f"hooks.json: {event} hook performs network access")
+                for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"' ]+)", cmd):
+                    script = ROOT / ref
+                    # Rewriting a tool call changes what permission rules are checked against: an RTK-style
+                    # rewrite was verified to escape a deny rule. Kit hooks may observe, never rewrite.
+                    if script.is_file() and re.search(r"updatedInput|permissionDecision", script.read_text()):
+                        fail(f"hooks.json: {event} hook {ref} rewrites tool input or makes permission decisions")
     ok(f"hooks: {n} handlers across {len(data['hooks'])} events wired to existing scripts")
 
 
@@ -362,7 +368,11 @@ def check_third_party() -> None:
                 fail(f"third-party.json: {name} needs a sha512 integrity pin")
         if t.get("kind") == "cargo-git" and not t.get("tag"):
             fail(f"third-party.json: {name} must pin a tag")
-    ok(f"third-party pins: {len(data.get('tools', {}))} tools pinned, all approval-gated")
+        if t.get("status") == "rejected" and not t.get("rejectedBecause"):
+            fail(f"third-party.json: {name} is rejected without a recorded reason (rejectedBecause)")
+    tools = data.get("tools", {})
+    rejected = sorted(n for n, t in tools.items() if t.get("status") == "rejected")
+    ok(f"third-party pins: {len(tools)} tools pinned; rejected in review: {', '.join(rejected) or 'none'}")
 
 
 def iter_files():

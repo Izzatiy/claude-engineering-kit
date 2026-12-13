@@ -1,9 +1,9 @@
 {
-  "$comment": "Pinned third-party tools. Consumers: scripts/install-tools.sh (reads pins at runtime), scripts/render_docs.py (renders the pins into scripts/setup-cloud.sh), scripts/validate.py (checks consistency). Every entry stays disabled until the owner approves it; see docs/third-party-evaluation.md. Upgrading = edit version + integrity here after review, run render_docs.py --write, release a new kit version.",
-  "evaluatedOn": "2026-12-12",
+  "$comment": "Pinned third-party tools. Consumers: scripts/install-tools.sh (reads pins at runtime), scripts/render_docs.py (renders the pins into scripts/setup-cloud.sh), scripts/validate.py (checks consistency). Nothing is installed by default; 'rejected' entries stay recorded with the reason and the installer refuses them; see docs/third-party-evaluation.md. Upgrading = edit version + integrity here after review, run render_docs.py --write, release a new kit version.",
+  "evaluatedOn": "2026-12-13",
   "tools": {
     "ccusage": {
-      "status": "adopt-on-approval",
+      "status": "adopt",
       "kind": "npm",
       "package": "ccusage",
       "version": "20.1.3",
@@ -17,38 +17,49 @@
         }
       ],
       "license": "MIT",
-      "env": {"DO_NOT_TRACK": "1", "CCUSAGE_TELEMETRY_DISABLED": "1"},
-      "notes": "Read-only analysis of local Claude Code logs. Run with --offline. Dollar figures are API-equivalent estimates, not your Max bill."
+      "env": {
+        "DO_NOT_TRACK": "1",
+        "CCUSAGE_TELEMETRY_DISABLED": "1"
+      },
+      "notes": "Adopted as an on-demand CLI (no hooks, skills or MCP: zero context overhead). Read-only analysis of local Claude Code logs; run with --offline. Dollar figures are API-equivalent estimates, not your Max bill. Not installed in cloud containers by default (INSTALL_CCUSAGE=0): each container sees only its own logs, and /usage shows plan limits."
     },
     "rtk": {
-      "status": "prepare-requires-approval",
+      "status": "rejected",
       "kind": "cargo-git",
       "repository": "https://github.com/rtk-ai/rtk",
       "tag": "v1.3.0",
-      "cargoArgs": ["--locked", "--no-default-features"],
+      "cargoArgs": [
+        "--locked",
+        "--no-default-features"
+      ],
       "license": "Apache-2.0 (OSS edition; the default-features engine and rtk-proxy are BUSL-1.1)",
-      "env": {"RTK_TELEMETRY_DISABLED": "1"},
-      "notes": "Cloud: github.com/rtk-ai/rtk must be reachable (attach the repository read-only or mirror it privately). Never install rtk-proxy and never run `rtk init` (it edits settings); the kit's hooks/hooks.json calls `rtk hook claude` only when CEK_RTK=1."
+      "env": {
+        "RTK_TELEMETRY_DISABLED": "1"
+      },
+      "notes": "No installer and no hook ship with the kit. Never run `rtk init` (it installs the same rewriting hook into your settings).",
+      "rejectedBecause": "Verified permission bypass: its PreToolUse rewrite (git status -> rtk git status) escaped a deny rule set through --settings, which RTK cannot read (nor managed settings or --disallowedTools). It also ignores CEK_RAW=1, truncates git log bodies, and measured savings were small (git status/ls/find only; 0% on diff, grep, cat)."
     },
     "context-mode": {
-      "status": "prepare-requires-approval",
+      "status": "rejected",
       "kind": "npm-plugin",
       "package": "context-mode",
       "version": "2.2.16",
       "integrity": "sha512-TZ+rYfgI0KfeYkOKZOgsGm3PZG107wyudtZPm8dQ1VNJeYeWd+hrUVBrE9QQafeC3mLHkA8vrwVlcJLIGxOChw==",
       "pluginId": "context-mode@context-mode",
       "license": "Elastic-2.0 (source-available)",
-      "notes": "Requires Node >= 24.15 on PATH for its hooks (cloud default is Node 22). Denies large Reads, WebFetch and curl and redirects them to its MCP tools. Overlaps the kit's Bash compression. Never install the Context Mode Gateway (@context-mode/cli)."
+      "notes": "Requires Node >= 24.15 on PATH for its hooks (cloud default is Node 22). Denies large Reads, WebFetch and curl and redirects them to its MCP tools. Overlaps the kit's Bash compression. Never install the Context Mode Gateway (@context-mode/cli).",
+      "rejectedBecause": "Redundant with the kit's Bash compression and native session persistence; its hooks deny Reads over 16 KB, WebFetch and curl (quality risk); needs Node >= 24.15 on PATH (cloud default is 22); adds 9 MCP tools; Elastic-2.0."
     },
     "ui-ux-pro-max": {
-      "status": "prepare-requires-approval",
+      "status": "rejected",
       "kind": "npm-skill",
       "package": "ui-ux-pro-max-cli",
       "version": "2.15.0",
       "integrity": "sha512-D0J/C40xrzzi5si6ZLtRGbEE5v3QjL7d4wJNnasmP3yfDSrGiuqVCdwQiqCNnIkbqOuVoA/uonR2o1WKXh3urw==",
       "keepSkill": "ui-ux-pro-max",
       "license": "MIT",
-      "notes": "Only the core skill is kept (stdlib Python search over bundled CSVs). The bundled design/brand/banner/slides/ui-styling/design-system skills are discarded (some call external image APIs). npm package has no provenance."
+      "notes": "Only the core skill is kept (stdlib Python search over bundled CSVs). The bundled design/brand/banner/slides/ui-styling/design-system skills are discarded (some call external image APIs). npm package has no provenance.",
+      "rejectedBecause": "Redundant with frontend-design and cek:ui-ux; its skill body is about 18.6 KB (~4.7K tokens) per activation; it must be copied into each project's .claude/skills; the npm package has no provenance."
     },
     "frontend-design": {
       "status": "adopt",

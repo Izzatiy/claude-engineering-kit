@@ -13,7 +13,7 @@ per session, with simple tasks handled directly (no agents, no plan, no review p
 |---|---|
 | 7 agents | Haiku for read-only search and memory questions (instead of the built-in Explore, which runs on Opus); Sonnet for UI, backend/CI and test implementation and for code review; Opus for security review and architecture. Model, effort and tools are pinned per agent and validated in CI. Fable is never chosen automatically |
 | 12 skills | `ui-ux`, `token-optimization`, `intelligent-routing`, `software-architecture`, `debugging`, `code-quality`, `security`, `testing`, `memory-management`; user commands `/cek:profile`, `/cek:init-project`, `/cek:usage-report` |
-| 3 hooks | Session policy + profile + project memory index (SessionStart); loss-aware Bash output compression (PostToolUse); optional RTK rewrite (PreToolUse, off by default) |
+| 2 hooks | Session policy + profile + project memory index (SessionStart); loss-aware Bash output compression (PostToolUse). No hook rewrites a tool call |
 | Cloud setup script | Merges a secret-protecting deny list into `~/.claude/settings.json` without overwriting your settings; optional plugin filter, policy fallback and pinned ccusage |
 | Project templates | `CLAUDE.md` and `docs/memory/` (MEMORY, ARCHITECTURE, DESIGN-SYSTEM, DECISIONS, PROJECT-STATUS) |
 | Tooling | Validator, unit tests, CI, 7 scenario evals and an A/B benchmark, approval-gated third-party installer, update/uninstall scripts |
@@ -81,8 +81,9 @@ changing `config/`. Releases: [docs/maintenance.md](docs/maintenance.md).
 
 ## Status
 
-Version 1.0.0. Static checks and unit tests pass; hooks, install/update/uninstall and seven scenario evals were
-exercised in a real Claude Code 2.1.346 cloud session. Account-level installation and approval-gated third-party
-tools are not yet runtime-tested: see [docs/validation.md](docs/validation.md).
+Version 1.0.0. Static checks and unit tests pass; hooks, install/update/uninstall, marketplace install from this
+private repository, cross-repository reuse, memory isolation and scenario evals were exercised in a real Claude Code
+2.1.346 cloud session. Measured fixed cost: 1,650 context tokens per session. Installation through the claude.ai
+account UI is not tested from here: see [docs/validation.md](docs/validation.md).
 
 This repository must stay private. It is not licensed for redistribution.

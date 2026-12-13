@@ -38,15 +38,15 @@
 ## Third-party code
 
 Third-party hooks and tools are reviewed before enabling ([docs/third-party-evaluation.md](docs/third-party-evaluation.md)).
-Prepared tools stay uninstalled until approved. Never install: `rtk-proxy`, the caveman proxy, the Context Mode
-Gateway, cmem-pro.
+Only ccusage is adopted. RTK, Context Mode and UI/UX Pro Max were rejected after hands-on review and the installer
+refuses them; RTK's command-rewriting hook was verified to escape a deny rule it cannot read. Kit hooks never
+rewrite tool calls or make permission decisions (`validate.py` enforces this). Never install: `rtk-proxy`, the
+caveman proxy, the Context Mode Gateway, cmem-pro.
 
 ## Network
 
-The kit needs only what Claude Code needs plus, for approved tools, `registry.npmjs.org` (npm tarballs) and, for an
-RTK build, crates.io (in the default package-manager allowlist) and the RTK repository attached to the cloud
-environment. Use the
-cloud environment's limited network mode; do not switch to unrestricted access for the kit.
+The kit needs only what Claude Code needs plus, for ccusage, `registry.npmjs.org` (in the default package-manager
+allowlist). Use the cloud environment's limited network mode; do not switch to unrestricted access for the kit.
 
 ## Reporting
 

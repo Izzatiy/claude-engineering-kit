@@ -88,7 +88,6 @@ CEK_PROFILE=balanced
 | `CEK_COMPRESS` | `off` | Disable output compression |
 | `CEK_COMPRESS_MIN_CHARS` | integer, default `6000` | Smallest output the hook compresses |
 | `CEK_SESSION_CONTEXT` | `off` | Disable SessionStart policy injection |
-| `CEK_RTK` | `1` | Enable the RTK bridge hook (only if RTK was installed after approval) |
 | `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS` | `1` (optional, Claude Code setting) | Removes the built-in Explore and Plan agents. On a subscription they run on the main model (Opus); without them, searches go to the kit's Haiku `cek:code-explorer` or happen directly. Measured: −333 context tokens per session. Trade-off: no built-in Plan agent in plan mode |
 
 Never put secrets in environment variables: they are stored in plain text and readable by anyone using the environment.
@@ -97,9 +96,8 @@ For API keys use the environment's network secrets (the agent proxy injects them
 ### Network
 
 The kit needs no extra hosts. The default allowlist (package registries, github.com for attached repositories)
-covers everything the kit does. Approved third-party tools: ccusage, Context Mode and UI/UX Pro Max come from
-`registry.npmjs.org` (allowed by default); RTK builds from `github.com/rtk-ai/rtk`, which is reachable only if you
-attach that repository (read-only) to the environment or mirror it privately.
+covers everything the kit does. The one adopted third-party tool, ccusage, comes from `registry.npmjs.org`
+(allowed by default).
 
 ### Plugin filter (measured)
 

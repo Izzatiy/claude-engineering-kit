@@ -18,9 +18,9 @@ configurations on the same task, because it weights input, output and cache toke
 | `/context` | What is in the context window now (system prompt, skills, agents, memory, messages) | Supported according to official documentation |
 | `/insights` | Report on working patterns (consumes usage) | Supported according to official documentation |
 | Kit status line (`scripts/statusline.sh`) | Model, effort, context %, prompt cache hit ratio, 5h/7d plan usage on every turn | Implemented and tested locally (`setup-local.sh --statusline`); not installed in cloud by default |
-| `/cek:usage-report` | Runs ccusage `blocks`/`daily` offline when installed, plus the kit's compression statistics | Implemented but not runtime-tested with ccusage (installation requires approval) |
+| `/cek:usage-report` | Runs ccusage `blocks`/`daily` offline when installed, plus the kit's compression statistics | Implemented; the skill itself was not run end to end with ccusage (the commands it runs were) |
 | `scripts/compression_stats.py` | Characters removed by the compression hook, per session | Implemented and tested |
-| ccusage 20.1.3 | Daily / session / 5-hour block reports from local logs, `--offline`, telemetry disabled | Prepared; requires approval (`install-tools.sh ccusage --approved` or `INSTALL_CCUSAGE=1`) |
+| ccusage 20.1.3 | Daily / session / 5-hour block reports from local logs, `--offline`, telemetry disabled | Adopted and tested in a cloud VM: integrity check passed, `daily --offline` and `blocks --offline` worked, 0 added context tokens (measured). Install: `install-tools.sh ccusage --approved` or `INSTALL_CCUSAGE=1` |
 
 Cloud VMs are ephemeral: ccusage and `compression_stats.py` only see the current VM's logs. Use `/usage` or
 claude.ai for plan-wide numbers.
