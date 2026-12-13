@@ -1,31 +1,33 @@
 # Implementation report: Claude Engineering Kit 1.0.0
 
-Date: 2026-12-12. Branch: `claude/amazing-faraday-v0rija`, commit `6ad9df9` and later.
+Date: 2026-12-13 (first build 2026-12-12). Branches: `main` and `claude/amazing-faraday-v0rija` (identical at release),
+tag `v1.0.0`.
 
 Labels: **[T]** implemented and tested · **[I]** implemented, not runtime-tested · **[D]** supported according to official
 documentation · **[M]** requires manual account configuration · **[U]** unsupported or unavailable.
 
 ## 1. Repository
 
-`https://github.com/Izzatiy/claude-engineering-kit`. Private (verified through the GitHub API). The work is on
-branch `claude/amazing-faraday-v0rija`. `main` does not exist yet (see 23). The repository description could not be set
-from this session: GitHub refused settings writes through the session proxy (see 23).
+`https://github.com/Izzatiy/claude-engineering-kit`, private (verified through the GitHub API). `main` holds the
+release and `v1.0.0` tags it; the work branch `claude/amazing-faraday-v0rija` is identical. GitHub refused, through this
+session's proxy, every repository-settings write: the default branch is still the work branch, the description is
+empty and `main` has no protection (manual steps in 23).
 
 ## 2. Structure
 
 ```
 .claude-plugin/  plugin.json (cek 1.0.0), marketplace.json (claude-engineering-kit)
-agents/          12 agents
+agents/          7 agents
 skills/          ui-ux, token-optimization, intelligent-routing, software-architecture, debugging, code-quality,
                  security, testing, memory-management, profile, init-project, usage-report
-hooks/           hooks.json (SessionStart, PreToolUse Bash, PostToolUse Bash)
+hooks/           hooks.json (SessionStart, PostToolUse Bash)
 config/          model-routing.json, CLAUDE.md, settings.json, third-party.json
 scripts/         setup-cloud.sh, setup-local.sh, install-tools.sh, validate.sh, validate.py, update.sh, uninstall.sh,
                  package-plugin.sh, benchmark.sh, render_docs.py, plugin_filter.py, statusline.sh,
                  compression_stats.py, benchmark_report.py, hooks/, lib/merge_settings.py
 templates/       CLAUDE.md, MEMORY.md, ARCHITECTURE.md, DESIGN-SYSTEM.md, DECISIONS.md, PROJECT-STATUS.md
 evals/           7 scenario cases for `claude plugin eval`
-tests/           44 unit tests
+tests/           58 unit tests
 docs/            11 documents + this report
 .github/         workflows/validate.yml, dependabot.yml
 .gitignore  README.md  SECURITY.md  CHANGELOG.md
@@ -35,34 +37,36 @@ docs/            11 documents + this report
 
 The kit is one Claude Code plugin served from a private GitHub marketplace. Added at account level, it reaches every
 local and cloud session with no tokens or scripts. It contains:
-- 12 agents with pinned models;
-- 12 skills;
-- a session policy, injected by a hook;
+- 7 agents with pinned model, effort and tools;
+- 12 skills (progressive disclosure);
+- a short session policy, injected by a hook;
 - loss-aware compression of Bash output.
 
-Durable knowledge lives in each project's repository. A pasteable cloud setup script adds a secret-protecting
-deny list without overwriting anything.
-
-Third-party tools are pinned with integrity hashes and stay uninstalled until you approve them. Everything is
-validated in CI, and the hooks, scripts and seven scenarios were exercised in a real Claude Code 2.1.346 cloud
-session.
+Its fixed cost is **1,650 context tokens per session (measured)**, down from 3,992 in the first build. Simple tasks are
+done directly: no agent, no plan mode, no skill lookup (asserted by an eval). Durable knowledge lives in each project's
+repository. A pasteable cloud setup script adds a secret-protecting deny list without overwriting anything. Of the
+four approval-gated third-party tools, only ccusage was adopted (0 context tokens); RTK was rejected after it was seen
+to bypass a deny rule.
 
 ## 4. Model architecture
 
 | Model (alias → ID) | Role | Used by | Status |
 |---|---|---|---|
 | `fable` → `claude-fable-5-2` | Principal architect, only with explicit approval | No agent. The validator blocks `fable` in agent files | [T] blocked by the validator; [M] approval and billing check |
-| `opus` → `claude-opus-5-5` | Primary engineer (main session, BALANCED: medium effort) | architect (high), senior-engineer, database-specialist, security-auditor (high) | [T] |
-| `sonnet` → `claude-sonnet-5-5` | Implementation | frontend, backend, devops, test, docs (low), code-reviewer (high) | [T] |
-| `haiku` → `claude-haiku-5-5` | Memory and discovery, read-only, low effort | code-explorer, memory-reader | [T] |
+| `opus` → `claude-opus-5-5` | Primary engineer (main session, BALANCED: medium effort) | architect (high), security-auditor (high) | [T] |
+| `sonnet` → `claude-sonnet-5-5` | Implementation and review | frontend-developer, backend-developer, test-engineer (medium), code-reviewer (high) | [T] |
+| `haiku` → `claude-haiku-5-5` | Discovery and memory questions, read-only, low effort | code-explorer | [T] |
 
-No global subagent override is used: `CLAUDE_CODE_SUBAGENT_MODEL` is never set. Details are in
-[model-routing.md](model-routing.md).
+No global subagent override is used: `CLAUDE_CODE_SUBAGENT_MODEL` is never set. The built-in Explore agent runs on the
+main model (Opus) on a subscription, so the policy sends many-file searches to the Haiku `cek:code-explorer`. Details
+are in [model-routing.md](model-routing.md).
 
 ## 5. Agent responsibilities
 
-See the table in [model-routing.md](model-routing.md#agents). The four reviewers and explorers have no edit tools.
-Plugin agents cannot change permissions, hooks or MCP servers.
+See the table in [model-routing.md](model-routing.md#agents). Seven agents, one per concern; the earlier
+senior-engineer, database, devops, documentation and memory-reader agents were folded into the main thread,
+backend-developer and code-explorer, because each listed agent costs context in every session. The three reviewers
+and the explorer have no edit tools. Plugin agents cannot change permissions, hooks or MCP servers.
 
 ## 6. Routing policy
 
@@ -82,12 +86,13 @@ the model follows [T]. In the evals, no scenario over-delegated.
 - **Adopted:**
   - native agents and memory;
   - Anthropic `frontend-design` (account plugin);
-  - ccusage on approval.
-- **Prepared, waiting for your approval:**
-  - RTK (OSS edition, Cargo build of the v1.3.0 tag);
-  - Context Mode 2.2.16;
-  - UI/UX Pro Max 2.15.0 (core skill only).
-- **Rejected:**
+  - ccusage 20.1.3 as an on-demand CLI (tested; 0 context tokens; not installed in cloud containers by default).
+- **Rejected after hands-on review (2026-12-13):**
+  - RTK v1.3.0: its command rewrite escaped a deny rule passed with `--settings` (verified); it also ignores
+    `CEK_RAW=1` and saved little on the outputs that matter. Hook and installer removed;
+  - Context Mode 2.2.16: redundant with the kit's compression; denies large Reads, WebFetch and curl; Node ≥ 24.15;
+  - UI/UX Pro Max 2.15.0: redundant with frontend-design and `cek:ui-ux`; ~4.7K tokens per activation.
+- **Rejected on paper (first evaluation):**
   - caveman (API proxy, telemetry);
   - claude-mem (uses your OAuth token and plan usage);
   - codebase-memory-mcp (GitHub-release binaries are blocked in cloud);
@@ -95,33 +100,38 @@ the model follows [T]. In the evals, no scenario over-delegated.
   - Pantheon-Skills (unpinned `@latest` installs, second vendor);
   - superpowers (optional only).
 
-Evidence: [third-party-evaluation.md](third-party-evaluation.md).
+The installer refuses rejected tools; there is no override flag. Evidence:
+[third-party-evaluation.md](third-party-evaluation.md).
 
 ## 8. Token mechanisms
 
-1. Per-agent cheapest model [T].
-2. No unnecessary delegation [T].
-3. Bash output compression: measured 14,895 → 4,638 characters with the warning kept, and 2 turns vs 4 [T].
-4. Budgeted session context of at most 4,608 characters [T].
-5. Progressive disclosure: about 2.4K always-on tokens [T].
-6. Account plugin filter: measured 36,609 → 24,742 tokens (−32%) [T].
+1. Per-agent cheapest model; Haiku explorer instead of the Opus built-in Explore [T].
+2. No unnecessary delegation or ceremony: the simple-task eval asserts no agent, plan mode or skill lookup [T].
+3. Bash output compression: 14,854 → 5,225 characters in a live session with the warning kept; logs saved per
+   project outside the repository [T].
+4. Budgeted session context: 1,922 characters by default (largest profile 2,438); the validator fails above
+   budget [T].
+5. Progressive disclosure: one-line agent and skill descriptions, bodies on use [T].
+6. Account plugin filter: measured 36,609 → 24,742 tokens (−32%) on this account [T].
 7. Context hygiene rules [I].
 8. Prompt caching [D].
-9. RTK [I], waiting for approval.
+9. Optional `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`: −333 tokens, no built-in Plan agent [T].
 
-The kit's own overhead is about 3.9K tokens per session. On the seven short eval tasks it cost $0.015–0.03 more per
-task (API-equivalent); no saving is claimed without a multi-run benchmark. See
-[token-optimization.md](token-optimization.md).
+Measured fixed overhead: **1,650 tokens per session** (baseline 24,782 → 26,432), −59% from the first build's 3,992.
+On the simple-task eval the kit arm took 4 turns and $0.045 API-equivalent (first build: 6 turns, $0.060; no kit:
+$0.041). No saving is claimed without a multi-run benchmark. See [token-optimization.md](token-optimization.md).
 
 ## 9. Memory architecture
 
 Each project keeps its memory in its own repository:
 - `CLAUDE.md`, loaded automatically [D];
 - `docs/memory/MEMORY.md`, whose index is injected at session start with a cap and a label marking it as data [T];
-- topic files read on demand, or answered by the Haiku `memory-reader` [T].
+- topic files read on demand, or answered by the Haiku `code-explorer` [T].
 
-Nothing is stored in the VM. Nothing crosses between projects (a policy rule; the hook only reads the current
-project) [T]. Nothing is published automatically.
+Isolation [T]: the hook resolves the project from `CLAUDE_PROJECT_DIR` (else cwd) and stops at the nearest `.git`, so a
+nested or sibling repository never sees another's memory (unit tests). In live sessions two repositories answered
+from their own memory only, and neither working tree changed. Compression logs are kept per project
+(`<repo>-<hash>`) outside the repository. Nothing is stored in the VM, nothing is published automatically.
 
 `/cek:init-project` creates the files and never overwrites [I]. It was exercised only through the eval scaffolds and
 templates; the skill itself was not run end to end. See [memory.md](memory.md).
@@ -141,7 +151,7 @@ On demand it loads references for accessibility, states and forms, motion, visua
 stack notes for React/Vite/Tailwind/TypeScript and Laravel Blade/Livewire/Inertia.
 
 The Playwright screenshot script (`skills/ui-ux/scripts/screenshot.mjs`) captures 3 viewports [I]. `frontend-design`
-supplies aesthetic direction when installed [D]. UI/UX Pro Max is prepared [I].
+supplies aesthetic direction when installed [D]. UI/UX Pro Max was rejected (redundant).
 
 ## 11. Cloud compatibility matrix
 
@@ -155,24 +165,26 @@ See [compatibility.md](compatibility.md). In short:
 [SECURITY.md](../SECURITY.md).
 - No credentials anywhere; the validator scans for them [T].
 - No proxies and no API keys [T].
-- No permission bypass; the validator enforces it [T].
+- No permission bypass; the validator enforces it, and fails on any kit hook that rewrites a tool call or makes a
+  permission decision (the RTK finding) [T].
 - Secret files denied by 18 rules [T].
 - Merges never overwrite, always back up, and leave invalid JSON untouched [T].
-- Installers are integrity-checked with lifecycle scripts disabled [T].
+- Installers are integrity-checked with lifecycle scripts disabled, and refuse rejected tools [T].
 - CI has read-only permissions [T].
 - Untrusted-content and prompt-injection rules in the policy [T]. Four AI-directed READMEs were detected and ignored
   during the evaluation.
-- Remaining recommendation: pin `actions/checkout` to a commit SHA, and protect `main`.
+- Remaining: protect `main`, and pin `actions/checkout` to a commit SHA (Dependabot PR #1).
 
 ## 13. Validation results
 
 [validation.md](validation.md).
-- Static: validator 10/10, 44 unit tests, shellcheck, `claude plugin validate` and the zip package all pass,
-  locally and in GitHub Actions (run 49027719379, all steps green).
-- Runtime: install, update and uninstall; the cloud setup script and its idempotency; both hooks in a live session;
-  integrity verification of the pinned tools.
-- Scenarios: kit and baseline had equal scores in 5 of 7, and the kit was better in the architecture scenario.
-  Build-log analysis scored 0.6 in both arms because of the grader's wording. n = 1 per arm.
+- Static: validator 11/11, 58 unit tests, shellcheck, `claude plugin validate` and the zip package pass locally and
+  in GitHub Actions (release commit: run 49163680994 on `main`, run 49163679046 on the work branch).
+- Runtime: install, update and uninstall; cloud setup script and idempotency; both hooks in live sessions;
+  marketplace install from the private GitHub repository; cross-repository reuse; memory isolation; ccusage; the
+  RTK deny-rule test.
+- Scenarios (first build, n = 1 per arm): equal scores in 5 of 7, kit better in the architecture scenario.
+  Release re-runs of the simple-task and memory scenarios (kit arm): both 1.00, fewer turns and lower cost.
 
 ## 14. Limitations
 
@@ -180,15 +192,16 @@ See [compatibility.md](compatibility.md). In short:
   frontmatter.
 - Delegation decisions are made by the model, guided by policy.
 - Compression only acts below Claude Code's ~30K-character inline limit and only on noisy command families.
-- On short tasks the kit costs more than it saves. Long-session savings are not yet measured with n ≥ 3.
+- On short tasks the kit costs slightly more than it saves (1,650 tokens of fixed context). Long-session savings are
+  not measured with n ≥ 3 (that benchmark consumes plan usage and was not run).
 - Cloud VMs are ephemeral, so ccusage sees only the current VM.
-- The account-marketplace path and the approval-gated tools are not runtime-tested.
+- Installation through the claude.ai account UI is not tested from here (the CLI path from GitHub is).
 - Cowork and chat support comes from documentation, not tests.
 
 ## 15. Exact cloud setup script
 
-The file is [`scripts/setup-cloud.sh`](../scripts/setup-cloud.sh): 219 lines, sha256
-`9700a42415fd579a65b1e410249d4a4ea9944e09989a92cf0f22cb15754128b4` at 1.0.0. Paste it whole into
+The file is [`scripts/setup-cloud.sh`](../scripts/setup-cloud.sh): 197 lines, sha256
+`220770218a87a9a550dd96c5b0af111d842adf89e348e6bf85063e43ce8a0e26` at 1.0.0. Paste it whole into
 claude.ai → Claude Code → environment → **Setup script**.
 
 The switches at the top are:
@@ -208,17 +221,14 @@ All are optional and non-secret:
 | `CEK_COMPRESS` | on | `off` disables compression |
 | `CEK_COMPRESS_MIN_CHARS` | 6000 | Compression threshold |
 | `CEK_SESSION_CONTEXT` | on | `off` disables policy injection |
-| `CEK_RTK` | 0 | `1` enables the RTK hook after approval |
+| `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS` | unset | `1` removes the built-in Explore and Plan agents (−333 tokens; no built-in Plan agent) |
 
 No secrets go in variables.
 
 ## 17. Network configuration
 
-Use the environment's limited network mode with the default allowlist. No extra hosts are needed.
-
-Approved npm tools come from `registry.npmjs.org`, which is allowed by default. RTK needs the `rtk-ai/rtk`
-repository attached read-only to the environment (or a private mirror) plus crates.io, which is in the default
-package-manager allowlist. Never use unrestricted network access for the kit.
+Use the environment's limited network mode with the default allowlist. No extra hosts are needed. ccusage comes from
+`registry.npmjs.org`, which is allowed by default. Never use unrestricted network access for the kit.
 
 ## 18. Plugin installation (account level) [M]
 
@@ -266,20 +276,17 @@ See [usage-monitoring.md](usage-monitoring.md).
 
 ## 23. Remaining manual actions
 
-1. **Default branch:** GitHub made `claude/amazing-faraday-v0rija` the default because it was the first push to the
-   empty repository.
-   - Create `main` from it (or merge a PR into `main`).
-   - Set `main` as the default branch.
-   - Protect it: require PRs and the `validate` check.
-   - Tag `v1.0.0`.
-   - The claude.ai marketplace reads the default branch.
-2. **Description:** set the repository description (Settings → General). The session proxy refused this write.
-3. **Marketplace:** add the marketplace and the plugin on claude.ai, and grant the Claude GitHub App this repository
+1. **Default branch:** set `main` as the default branch (Settings → General → Default branch). The session proxy
+   refused this write. `main` and the work branch are identical, so nothing is lost either way.
+2. **Branch protection:** protect `main` (Settings → Rules → Rulesets, or Branches): require a pull request and the
+   `validate` status check, block force pushes and deletion. On a private repository this needs a paid GitHub plan
+   (Pro, Team or Enterprise); the API write was refused by the session proxy.
+3. **Description:** set it in Settings → General (refused by the session proxy).
+4. **Dependabot PR #1** (`actions/checkout` 4 → 7): review it, then pin the action to a commit SHA.
+5. **Marketplace:** add the marketplace and the plugin on claude.ai, and grant the Claude GitHub App this repository
    only (18).
-4. **Cloud environment:** paste the setup script and set `CEK_PROFILE` if you want a profile other than BALANCED.
-   Choose whether to set `DISABLE_SYNCED_PLUGINS`.
-5. **Approvals:** decide on each prepared tool (ccusage, RTK, Context Mode, UI/UX Pro Max) and on the paid benchmark
-   run.
-6. **Fable and advisor:** check whether Fable or the advisor tool bills usage credits on your Max plan before using
+6. **Cloud environment:** paste the setup script; optionally set `CEK_PROFILE`, `DISABLE_SYNCED_PLUGINS` and
+   `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`.
+7. **Fable and advisor:** check whether Fable or the advisor tool bills usage credits on your Max plan before using
    either. Both stay disabled.
-7. **CI pin:** pin `actions/checkout` to a commit SHA when merging Dependabot updates.
+8. **Benchmark:** decide whether to spend plan usage on `scripts/benchmark.sh --approved --runs 3`.
