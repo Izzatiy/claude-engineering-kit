@@ -4,8 +4,8 @@ Three layers, each with one job:
 
 | Layer | What it delivers | Where you configure it | Status |
 |---|---|---|---|
-| **Account-level plugin** (`cek@claude-engineering-kit`) | Agents, skills, hooks (policy injection, output compression) in every Claude Code session on your account, local and cloud | claude.ai → Customize → Plugins | Requires manual account configuration |
-| **Cloud environment** | Security baseline in `~/.claude/settings.json`, profile env var, optional pinned tools, optional plugin filter | claude.ai → Claude Code → environment settings | Requires manual account configuration |
+| **Account-level plugin** (`cek@claude-engineering-kit`) | Agents, skills, hooks (policy injection, output compression) in every Claude Code session on your account, local and cloud | https://claude.ai/customize/plugins | Manual, once per account (done and verified for the owner's account on 2026-12-13) |
+| **Cloud environment** | Security baseline in `~/.claude/settings.json`, profile env var, optional pinned tools, optional plugin filter | claude.ai/code → environment name in the session title bar → Edit | Manual, once per environment |
 | **Project repository** | Durable project memory (`CLAUDE.md`, `docs/memory/`), project-specific settings | Each project repo, committed | Created per project with `/cek:init-project` |
 
 A plugin installed with the Claude Code CLI on your laptop is **not** added to your claude.ai account and does
@@ -15,10 +15,10 @@ not reach cloud sessions. Use the account-level marketplace for anything that mu
 
 ## 1. Account level (primary path; no tokens anywhere)
 
-Prerequisite: the kit's default branch contains the plugin (the marketplace reads the repository's default
-branch). Until `main` exists, merge or set the default branch first (see the final report / `docs/maintenance.md`).
+The marketplace reads the repository's default branch, `main`. Do these steps by hand: Claude in Chrome is not
+allowed to operate claude.ai's Settings, Customize or Plugins pages.
 
-1. Open **claude.ai → Customize → Plugins** (desktop app: **Plugins** or **Customize → Plugins**).
+1. Open **https://claude.ai/customize/plugins** (or Customize → Plugins in the claude.ai menu).
 2. Select **Add → Add marketplace** and enter `Izzatiy/claude-engineering-kit`.
 3. The repository is private. When the dialog asks, select **Connect GitHub**, then **Install the Claude GitHub
    App** and grant it access to *only* `claude-engineering-kit` (least privilege; it needs read access).
@@ -55,12 +55,12 @@ sessions for single-repository sessions only and duplicates the kit per project,
 
 ---
 
-## 2. Cloud environment (claude.ai → Claude Code → environment)
+## 2. Cloud environment (claude.ai/code → environment name in the session title bar → Edit)
 
 ### Setup script
 
 Paste the whole of [`scripts/setup-cloud.sh`](../scripts/setup-cloud.sh) into the environment's **Setup script**
-field. It is self-contained (it does not fetch the private kit repo), idempotent, non-interactive and always exits 0.
+field (in a Claude Code session on claude.ai/code, the environment name in the title bar → **Edit** → **Setup script**). Each environment has its own script: add it to every environment you code in. It is self-contained (it does not fetch the private kit repo), idempotent, non-interactive and always exits 0.
 It runs as root when a fresh container is built, before Claude Code starts. It:
 
 - merges the kit's deny rules (secrets, keys, credential files) into `~/.claude/settings.json` without overwriting
@@ -106,6 +106,8 @@ covers everything the kit does. The one adopted third-party tool, ccusage, comes
 | 23 synced account plugins (today's account) | 36,609 |
 | 22 unrelated plugins disabled (`enabledPlugins: false`) | 24,742 (−32%) |
 | same + cek kit | 28,677 |
+| Account sync, 2026-12-13: cek + frontend-design + 22 other plugins | 37,846 |
+| same, after the setup script with `DISABLE_SYNCED_PLUGINS` (22 plugins) | 25,722 (−32%) |
 
 Those tokens are re-sent (mostly from cache) on every turn of every session, so disable account plugins you
 don't use for engineering work. Options: `DISABLE_SYNCED_PLUGINS` in the setup script (one environment),

@@ -5,7 +5,7 @@ Legend: ✅ implemented and tested · 🟡 implemented, not runtime-tested · �
 
 | Capability | Claude Code on the web (cloud VM) | Claude Code local (CLI / IDE / desktop Code tab) | Cowork | claude.ai chat |
 |---|---|---|---|---|
-| Kit delivered as account plugin (sync) | 🔧 add marketplace on claude.ai; 📘 synced plugins load in cloud sessions | 🔧 same account sync, or ✅ `setup-local.sh` | 📘 loads skills, commands, agents, hooks | 📘 skills only |
+| Kit delivered as account plugin (sync) | ✅ verified 2026-12-13: added on claude.ai, synced into a fresh cloud session | 🔧 same account sync, or ✅ `setup-local.sh` | 📘 loads skills, commands, agents, hooks | 📘 skills only |
 | 7 specialist agents with pinned model/effort/tools | ✅ (via `--plugin-dir` in this VM) | ✅ | 📘 agents load | ❌ agents ignored |
 | Skills (12, progressive disclosure) | ✅ | ✅ | 📘 | 📘 |
 | SessionStart policy injection | ✅ | ✅ | 📘 hooks load | ❌ hooks ignored |

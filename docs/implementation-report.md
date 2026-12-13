@@ -1,17 +1,16 @@
 # Implementation report: Claude Engineering Kit 1.0.0
 
-Date: 2026-12-13 (first build 2026-12-12). Branches: `main` and `claude/amazing-faraday-v0rija` (identical at release).
-Tag `v1.0.0`: to be created by the owner (23).
+Date: 2026-12-13 (first build 2026-12-12). Release `v1.0.0` on `main` at `b75cf2d`; later commits change documentation only.
 
 Labels: **[T]** implemented and tested · **[I]** implemented, not runtime-tested · **[D]** supported according to official
 documentation · **[M]** requires manual account configuration · **[U]** unsupported or unavailable.
 
 ## 1. Repository
 
-`https://github.com/Izzatiy/claude-engineering-kit`, private (verified through the GitHub API). `main` holds the
-release; the work branch `claude/amazing-faraday-v0rija` is identical. This session's proxy refused the tag push (git
-and API) and every repository-settings write: there is no `v1.0.0` tag yet, the default branch is still the work
-branch, the description is empty and `main` has no protection (manual steps in 23).
+`https://github.com/Izzatiy/claude-engineering-kit`, private (verified through the GitHub API). Default branch `main`,
+description set, release `v1.0.0` (Latest) on `b75cf2d`, and `main` protected by the `protect-main` ruleset (pull
+request and `validate` check required; no force push or deletion). The session proxy refused tag and settings
+writes, so the owner made those four changes in the browser; all were verified through the API afterwards.
 
 ## 2. Structure
 
@@ -173,7 +172,8 @@ See [compatibility.md](compatibility.md). In short:
 - CI has read-only permissions [T].
 - Untrusted-content and prompt-injection rules in the policy [T]. Four AI-directed READMEs were detected and ignored
   during the evaluation.
-- Remaining: protect `main`, and pin `actions/checkout` to a commit SHA (Dependabot PR #1).
+- `main` is protected by a ruleset. Remaining: Dependabot PR #1 (`actions/checkout` 4 → 7) awaits review; pin the
+  action to a commit SHA when merging.
 
 ## 13. Validation results
 
@@ -195,7 +195,7 @@ See [compatibility.md](compatibility.md). In short:
 - On short tasks the kit costs slightly more than it saves (1,650 tokens of fixed context). Long-session savings are
   not measured with n ≥ 3 (that benchmark consumes plan usage and was not run).
 - Cloud VMs are ephemeral, so ccusage sees only the current VM.
-- Installation through the claude.ai account UI is not tested from here (the CLI path from GitHub is).
+- The claude.ai UI steps were done by the owner; the result (account sync into a fresh session) is verified.
 - Cowork and chat support comes from documentation, not tests.
 
 ## 15. Exact cloud setup script
@@ -230,13 +230,13 @@ No secrets go in variables.
 Use the environment's limited network mode with the default allowlist. No extra hosts are needed. ccusage comes from
 `registry.npmjs.org`, which is allowed by default. Never use unrestricted network access for the kit.
 
-## 18. Plugin installation (account level) [M]
+## 18. Plugin installation (account level) [M], done 2026-12-13 [T]
 
 | Action | Steps |
 |---|---|
-| Add | claude.ai → Customize → Plugins → Add → Add marketplace → `Izzatiy/claude-engineering-kit`, then connect GitHub and grant the Claude GitHub App this repository only |
+| Add | https://claude.ai/customize/plugins → Add → Add marketplace → `Izzatiy/claude-engineering-kit`, then connect GitHub and grant the Claude GitHub App this repository only |
 | Install | Marketplace → Claude Engineering Kit → Add. Also add `frontend-design` |
-| Enable for cloud | Account plugins sync to Claude Code sessions automatically [D]. Verify with `/plugin` |
+| Enable for cloud | Account plugins sync to Claude Code sessions automatically [T: verified in a fresh session]. Verify with `/plugin` |
 | Update | Check for updates, or Sync automatically |
 | Disable | Toggle the plugin off; per environment or project, use `enabledPlugins: {"cek@synced": false}` |
 | Rollback | See 21 |
@@ -274,22 +274,15 @@ See [maintenance.md](maintenance.md).
 
 See [usage-monitoring.md](usage-monitoring.md).
 
-## 23. Remaining manual actions
+## 23. Manual actions
 
-0. **Tag:** create `v1.0.0` on the current `main` commit (CI green): GitHub → Releases → Draft a new release →
-   tag `v1.0.0`, target `main`; or `git tag -a v1.0.0 origin/main -m "Claude Engineering Kit 1.0.0"` and
-   `git push origin v1.0.0` from a clone. The session proxy refused tag writes.
-1. **Default branch:** set `main` as the default branch (Settings → General → Default branch). The session proxy
-   refused this write. `main` and the work branch are identical, so nothing is lost either way.
-2. **Branch protection:** protect `main` (Settings → Rules → Rulesets, or Branches): require a pull request and the
-   `validate` status check, block force pushes and deletion. On a private repository this needs a paid GitHub plan
-   (Pro, Team or Enterprise); the API write was refused by the session proxy.
-3. **Description:** set it in Settings → General (refused by the session proxy).
-4. **Dependabot PR #1** (`actions/checkout` 4 → 7): review it, then pin the action to a commit SHA.
-5. **Marketplace:** add the marketplace and the plugin on claude.ai, and grant the Claude GitHub App this repository
-   only (18).
-6. **Cloud environment:** paste the setup script; optionally set `CEK_PROFILE`, `DISABLE_SYNCED_PLUGINS` and
-   `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`.
-7. **Fable and advisor:** check whether Fable or the advisor tool bills usage credits on your Max plan before using
+Done by the owner on 2026-12-13 and verified from this session: release `v1.0.0`, default branch `main`, description,
+`protect-main` ruleset, marketplace and plugin on claude.ai (with frontend-design), and the Default environment's
+setup script with `DISABLE_SYNCED_PLUGINS`.
+
+Still open:
+1. **Other cloud environments:** paste the same setup script into each environment you code in (each has its own).
+2. **Dependabot PR #1** (`actions/checkout` 4 → 7): review it; pin the action to a commit SHA when merging.
+3. **Fable and advisor:** check whether Fable or the advisor tool bills usage credits on your Max plan before using
    either. Both stay disabled.
-8. **Benchmark:** decide whether to spend plan usage on `scripts/benchmark.sh --approved --runs 3`.
+4. **Benchmark:** decide whether to spend plan usage on `scripts/benchmark.sh --approved --runs 3`.

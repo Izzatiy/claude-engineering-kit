@@ -80,6 +80,16 @@ SessionStart hook injects, which the measurement above includes.
 | Marketplace from the private GitHub repository, isolated config: `claude plugin marketplace add Izzatiy/claude-engineering-kit@main`, `claude plugin install cek@claude-engineering-kit` | Installed through the Claude GitHub App credentials of this session (no token in any script). `details`: 12 skills, 7 agents, 2 hooks, 0 MCP |
 | Session with the marketplace-installed copy (not `--plugin-dir`) | Answered with the active profile (BALANCED) and named `cek:code-explorer` for many-file search, both from the injected policy |
 
+### Account installation (2026-12-13, after the owner's claude.ai steps)
+
+| Check | Result |
+|---|---|
+| GitHub repository (API) | Private; default branch `main`; description set; release `v1.0.0` (Latest) on `b75cf2d`, tag CI run 49178300280 passed; ruleset `protect-main` active on `main` (no deletion, no force push, pull request with 0 approvals, `validate` check), no bypass actors |
+| Marketplace install with the CLI from `@v1.0.0` and from the default branch | Both installed cek 1.0.0: 12 skills, 7 agents, 2 hooks |
+| Account sync into a fresh session (empty config, no local copy of the kit) | cek 1.0.0 (7 agents, 12 skills) and frontend-design arrived as synced plugins; the session answered from the injected policy (BALANCED, `cek:code-explorer`). The synced files match the repository; the sync re-indents one agent's YAML frontmatter without changing its values |
+| Default environment setup script | Stored copy matches `scripts/setup-cloud.sh`, plus the owner's `DISABLE_SYNCED_PLUGINS` line (22 plugins). The same script run in a temporary home: exit 0, 18 deny rules, 22 plugins disabled |
+| Session with those settings and the real account sync | 25,722 context tokens with the kit loaded, vs 37,846 without the filter (−32%) |
+
 ### Third-party tools
 
 | Check | Result |
@@ -92,8 +102,8 @@ SessionStart hook injects, which the measurement above includes.
 
 ## Not runtime-tested here
 
-- Installing the kit through the claude.ai account UI (Customize → Plugins) and its sync into a new cloud session
-  (tested instead from GitHub with the CLI in an isolated config, and with `--plugin-dir`).
+- The claude.ai UI steps themselves (done by the owner; verified through the resulting account sync) and a setup
+  script running inside a real new cloud container (verified by running the same script in a temporary home).
 - Context Mode and UI/UX Pro Max: rejected on review, never installed, so their context overhead was not measured.
 - Multi-run (n ≥ 3) with/without benchmarks: not run, because they consume plan usage (`scripts/benchmark.sh --approved`).
 - The status line inside the cloud UI (tested locally with sample JSON).
