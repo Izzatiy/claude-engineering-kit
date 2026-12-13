@@ -2,6 +2,12 @@
 
 All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Documentation
+- Post-release status: release `v1.0.0`, protected `main`, account installation verified by sync into a fresh
+  cloud session, real-account plugin-filter measurement (37,846 → 25,722 tokens), current claude.ai UI paths.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

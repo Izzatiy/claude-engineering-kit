@@ -15,7 +15,9 @@ so **every release must bump `version`**.
 1. Change, then `scripts/validate.sh` (validator, unit tests, shellcheck, `claude plugin validate`).
 2. `python3 scripts/render_docs.py --write` if routing, policy, settings or pins changed.
 3. Bump `version` in `.claude-plugin/plugin.json`, add a CHANGELOG entry, re-render (`CEK_VERSION`).
-4. Commit, merge to `main` through a pull request (CI must pass), tag `vX.Y.Z` on `main`.
+4. Commit on a branch and open a pull request to `main`. `main` is protected by the `protect-main` ruleset: the
+   `validate` check must pass, and direct pushes, force pushes and deletion are blocked. Merge, then create the
+   release `vX.Y.Z` on `main` in GitHub → Releases (cloud sessions cannot push tags or change repository settings).
 5. Optional: `scripts/package-plugin.sh` for a zip (Fallback A upload) with its sha256.
 
 ## Updating installations
@@ -38,15 +40,15 @@ installs a pinned Claude Code version.
 | Need an older release immediately (local) | `claude plugin marketplace remove claude-engineering-kit`, then `claude plugin marketplace add Izzatiy/claude-engineering-kit@v1.0.0` and reinstall |
 | Account plugin must go now | Customize → Plugins → disable the plugin (or remove the marketplace, which uninstalls its plugins) |
 | Settings merged by the kit | `scripts/uninstall.sh --yes` removes exactly the entries the kit added (identical values only). Every merge also left a timestamped backup next to the file: `settings.json.cek-backup-<timestamp>` |
-| Cloud environment | Remove or replace the setup script in the environment settings; new sessions start clean (VMs are ephemeral) |
+| Cloud environment | Replace the setup script (claude.ai/code → environment name in the session title bar → Edit) only when `setup-cloud.sh` changed; new sessions start clean (VMs are ephemeral) |
 
 ## Backups
 
 - `merge_settings.py` and `setup-cloud.sh` back up the target settings file before every change, never overwrite an
   earlier backup, and write atomically. Invalid JSON targets are left untouched (exit code 2).
 - Project memory is in each project's git history.
-- The kit repository itself is the source of truth; keep it private and protect `main` (Settings → Branches:
-  require pull requests and the `validate` check).
+- The kit repository itself is the source of truth; keep it private. `main` is protected by the `protect-main`
+  ruleset (Settings → Rules → Rulesets): pull request and `validate` check required, no force push or deletion.
 
 ## Upkeep checklist (monthly)
 
