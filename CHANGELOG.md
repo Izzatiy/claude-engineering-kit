@@ -4,6 +4,9 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+### Documentation
+- Hooks verified on native Windows with 1.0.1 (session policy, agents, output shortening).
+
 ## [1.0.1] - 2026-12-14
 
 ### Fixed

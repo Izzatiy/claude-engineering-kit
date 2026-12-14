@@ -10,7 +10,7 @@ Legend: ✅ implemented and tested · 🟡 implemented, not runtime-tested · �
 | Skills (12, progressive disclosure) | ✅ | ✅ | 📘 | 📘 |
 | SessionStart policy injection | ✅ | ✅ | 📘 hooks load | ❌ hooks ignored |
 | Bash output compression hook | ✅ | ✅ | 📘 | ❌ |
-| Hooks on native Windows (Git Bash + `python3`) | — | 🟡 1.0.1 fixes the Windows code page and the `py` launcher; tested by emulating the code page on Linux, not yet on Windows | — | — |
+| Hooks on native Windows (Git Bash + `python3`) | — | ✅ verified 2026-12-14 with 1.0.1 on a Windows machine: policy injected at session start, 7 agents, `python3 -m pip install --help` shortened 18,493 → 8,160 chars with the full log saved under the plugin data folder | — | — |
 | Deny rules for secrets (settings merge) | ✅ via setup script | ✅ via `setup-local.sh` | ❌ plugin `settings` ignored outside Claude Code; not applied | ❌ |
 | Global policy fallback `~/.claude/CLAUDE.md` | ✅ `WITH_CLAUDE_MD=1` | ✅ | ❌ | ❌ |
 | Status line | 🟡 not installed in cloud by default | ✅ `--statusline` | ❌ | ❌ |
