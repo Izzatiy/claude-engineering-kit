@@ -130,6 +130,17 @@ Uses your own git credentials for the private repository; the script stores none
 already installed, it also syncs to your local Claude Code and you can skip the plugin install (keep the settings
 merge and status line: `scripts/setup-local.sh --source local` is safe to re-run).
 
+### Windows
+
+- The kit's two hooks are run by Claude Code in Git Bash (its default hook shell on Windows; PowerShell if Git Bash
+  is not installed) and call `python3`. Check that `python3 --version` works in Git Bash.
+- The first time your account plugins sync to a computer, they can arrive after the session has started: the agents
+  appear mid-session, but the session policy is missing, because hooks that load late miss the start of the session.
+  When Claude Code shows "Plugins changed. Run /reload-plugins to activate", start a new session.
+- Use version 1.0.1 or later: earlier versions garbled non-Latin text (for example Cyrillic) in hook output on Windows.
+
+### No setup script on your own computer
+
 Local projects have no **Setup script** field, and need none: a setup script exists only for cloud environments,
 because each cloud session starts in a fresh container that has to be prepared again. Your own computer keeps its
 `~/.claude/settings.json` between sessions, so you run the setup once per computer instead:

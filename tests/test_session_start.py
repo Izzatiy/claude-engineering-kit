@@ -73,6 +73,20 @@ class SessionStart(unittest.TestCase):
         ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
         self.assertIn("marker-repo-root", ctx)
 
+    def test_non_latin_project_path_under_a_non_utf8_locale(self):
+        # Windows reads piped stdin in the local code page; PYTHONIOENCODING=cp1252 reproduces that here.
+        proj = self.dir / "Шифоизла"
+        (proj / ".git").mkdir(parents=True)
+        mem = proj / "docs" / "memory"
+        mem.mkdir(parents=True)
+        (mem / "MEMORY.md").write_text("- marker-кирилл\n", encoding="utf-8")
+        event = {"session_id": "t", "hook_event_name": "SessionStart", "source": "startup", "cwd": str(proj)}
+        proc = run_script(HOOK, json.dumps(event, ensure_ascii=False),
+                          {"CLAUDE_PLUGIN_ROOT": str(ROOT), "PYTHONIOENCODING": "cp1252"}, cwd=str(self.dir))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("marker-кирилл", ctx)
+
     def test_memory_isolation_between_projects(self):
         # Two sibling projects and a nested repository: each session sees only its own index.
         for name in ("alpha", "beta"):

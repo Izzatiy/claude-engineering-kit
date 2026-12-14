@@ -10,6 +10,7 @@ Legend: ✅ implemented and tested · 🟡 implemented, not runtime-tested · �
 | Skills (12, progressive disclosure) | ✅ | ✅ | 📘 | 📘 |
 | SessionStart policy injection | ✅ | ✅ | 📘 hooks load | ❌ hooks ignored |
 | Bash output compression hook | ✅ | ✅ | 📘 | ❌ |
+| Hooks on native Windows (Git Bash + `python3`) | — | 🟡 1.0.1 fixes the Windows code page and the `py` launcher; tested by emulating the code page on Linux, not yet on Windows | — | — |
 | Deny rules for secrets (settings merge) | ✅ via setup script | ✅ via `setup-local.sh` | ❌ plugin `settings` ignored outside Claude Code; not applied | ❌ |
 | Global policy fallback `~/.claude/CLAUDE.md` | ✅ `WITH_CLAUDE_MD=1` | ✅ | ❌ | ❌ |
 | Status line | 🟡 not installed in cloud by default | ✅ `--statusline` | ❌ | ❌ |

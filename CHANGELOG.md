@@ -4,6 +4,15 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
+### Fixed
+- Hooks on native Windows: both hooks now read their input as UTF-8. Windows Python reads piped input in the local
+  code page, which garbled non-Latin text (Cyrillic and others) in shortened output and in project paths.
+- Output shortening recognises the Windows Python launcher (`py -m pip`, `py -3.12 -m pytest`) and executable
+  suffixes (`npm.cmd`, `python.exe`).
+- The fallback log directory uses the system temporary directory instead of `/tmp`, which does not exist on Windows.
+
 ### Documentation
 - Post-release status: release `v1.0.0`, protected `main`, account installation verified by sync into a fresh
   cloud session, real-account plugin-filter measurement (37,846 → 25,722 tokens), current claude.ai UI paths.
