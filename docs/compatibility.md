@@ -18,7 +18,7 @@ Legend: ✅ implemented and tested · 🟡 implemented, not runtime-tested · �
 | Plugin filter (disable unrelated synced plugins) | ✅ `DISABLE_SYNCED_PLUGINS` | ✅ `plugin_filter.py --write` | ❌ | ❌ |
 | ccusage (adopted CLI, 0 context tokens) | 🟡 not installed by default; sees only the VM's logs | ✅ `install-tools.sh ccusage --approved` | ❌ | ❌ |
 | `claude plugin eval` benchmark | ✅ | ✅ | ❌ | ❌ |
-| Fable / advisor | 🔧 only with explicit approval; may bill usage credits | 🔧 | 🔧 | 🔧 |
+| Fable / advisor | 🔧 only with explicit approval; Fable included up to 50% of weekly limits, then usage credits (`-p` runs bill without asking) | 🔧 | 🔧 | 🔧 |
 
 Notes
 - Cloud VMs do not keep `~/.claude` between sessions: anything written there by the setup script is recreated per

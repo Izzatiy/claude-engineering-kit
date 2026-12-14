@@ -7,6 +7,9 @@ All notable changes are documented here. The project follows [Semantic Versionin
 ### Documentation
 - Post-release status: release `v1.0.0`, protected `main`, account installation verified by sync into a fresh
   cloud session, real-account plugin-filter measurement (37,846 → 25,722 tokens), current claude.ai UI paths.
+- Fable and advisor billing checked against the official docs (included up to 50% of weekly limits, then usage
+  credits; `-p` runs never ask). Fable and the advisor stay disabled in the kit.
+- Local machines have no setup script: `docs/installation.md` says what replaces it there.
 
 ## [1.0.0] - 2026-12-12
 

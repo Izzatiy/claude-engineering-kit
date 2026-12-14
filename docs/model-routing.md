@@ -6,7 +6,8 @@ Source of truth: [`config/model-routing.json`](../config/model-routing.json). Th
 ## Models
 
 Verified against Claude Code 2.1.346 documentation ([model-config](https://code.claude.com/docs/en/model-config),
-[sub-agents](https://code.claude.com/docs/en/sub-agents), [advisor](https://code.claude.com/docs/en/advisor)) on 2026-12-12.
+[sub-agents](https://code.claude.com/docs/en/sub-agents), [advisor](https://code.claude.com/docs/en/advisor)) on 2026-12-12;
+Fable and advisor billing re-checked on 2026-12-14.
 Agents use aliases, so they follow Anthropic's alias updates; the IDs below are what the aliases resolve to today.
 
 <!-- BEGIN GENERATED: model-table -->
@@ -78,14 +79,25 @@ enforced: each agent's model, effort and tool list (frontmatter). The kit sets n
 
 ## Fable
 
-- Fable 5.2 can bill **usage credits** instead of plan limits depending on plan and seat; the `/model`
-  picker shows "Requires usage credits" when it does, and `-p`/SDK runs bill without asking.
+Verified on 2026-12-14 against [Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan),
+[model-config](https://code.claude.com/docs/en/model-config), [advisor](https://code.claude.com/docs/en/advisor) and
+[usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans):
+
+- On paid plans Fable is included: up to **50% of your weekly usage limits** can go to Fable models at no extra
+  cost. Past that, Fable needs usage credits, or you switch model. Fable 5.2 needs Claude Code 2.1.321 or later.
+- Depending on plan and seat, Fable can bill **usage credits** instead of plan limits; the `/model` picker then
+  shows "Requires usage credits". Interactive sessions ask for consent first; **`claude -p` and Agent SDK runs never
+  ask**. Never put `--model fable` in scripts, CI or scheduled runs.
+- Usage credits are switched on and off in claude.ai **Settings → Usage → Usage credits**. When they are off, only
+  your plan's included usage applies, so nothing can bill beyond it. The documentation does not state the default:
+  check the toggle yourself.
 - The kit therefore never selects Fable: `fable.enabledForAgents` is `false` and validation fails if an
   agent uses it. `cek:architect` runs on Opus at high effort.
 - To use Fable for one task after you have checked `/model`: ask for it explicitly ("use Fable for this"),
   which lets Claude pass `model: "fable"` for that one Agent call, or switch with `/model fable`.
 - Advisor ([docs](https://code.claude.com/docs/en/advisor)) is experimental and **off by default in the kit**.
-  An Opus advisor is covered by plan limits; a Fable advisor may bill usage credits. Enable it yourself
+  Advisor usage counts toward your plan's limits, except that a Fable advisor bills usage credits on plans where
+  Fable does. Enable it yourself
   with `/advisor opus` if you want a second opinion model; disable with `/advisor off` or
   `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`.
 
