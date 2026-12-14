@@ -51,7 +51,7 @@ to bypass a deny rule.
 
 | Model (alias → ID) | Role | Used by | Status |
 |---|---|---|---|
-| `fable` → `claude-fable-5-2` | Principal architect, only with explicit approval | No agent. The validator blocks `fable` in agent files | [T] blocked by the validator; [M] approval and billing check |
+| `fable` → `claude-fable-5-2` | Principal architect, only with explicit approval | No agent. The validator blocks `fable` in agent files | [T] blocked by the validator; billing checked against the docs on 2026-12-14 ([model-routing](model-routing.md#fable)) |
 | `opus` → `claude-opus-5-5` | Primary engineer (main session, BALANCED: medium effort) | architect (high), security-auditor (high) | [T] |
 | `sonnet` → `claude-sonnet-5-5` | Implementation and review | frontend-developer, backend-developer, test-engineer (medium), code-reviewer (high) | [T] |
 | `haiku` → `claude-haiku-5-5` | Discovery and memory questions, read-only, low effort | code-explorer | [T] |
@@ -283,6 +283,7 @@ setup script with `DISABLE_SYNCED_PLUGINS`.
 Still open:
 1. **Other cloud environments:** paste the same setup script into each environment you code in (each has its own).
 2. **Dependabot PR #1** (`actions/checkout` 4 → 7): review it; pin the action to a commit SHA when merging.
-3. **Fable and advisor:** check whether Fable or the advisor tool bills usage credits on your Max plan before using
-   either. Both stay disabled.
+3. **Usage credits:** billing was checked on 2026-12-14 ([model-routing](model-routing.md#fable)): Fable is included
+   up to 50% of weekly limits, then bills usage credits, and `claude -p` runs never ask. Check that claude.ai
+   Settings → Usage → Usage credits is off unless you want paid overage. Fable and the advisor stay disabled in the kit.
 4. **Benchmark:** decide whether to spend plan usage on `scripts/benchmark.sh --approved --runs 3`.

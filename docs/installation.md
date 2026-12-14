@@ -130,6 +130,16 @@ Uses your own git credentials for the private repository; the script stores none
 already installed, it also syncs to your local Claude Code and you can skip the plugin install (keep the settings
 merge and status line: `scripts/setup-local.sh --source local` is safe to re-run).
 
+Local projects have no **Setup script** field, and need none: a setup script exists only for cloud environments,
+because each cloud session starts in a fresh container that has to be prepared again. Your own computer keeps its
+`~/.claude/settings.json` between sessions, so you run the setup once per computer instead:
+
+| Cloud setup script does | On your own computer |
+|---|---|
+| Merges the kit's settings (deny rules) into `~/.claude/settings.json` | `scripts/setup-local.sh` (once) |
+| `DISABLE_SYNCED_PLUGINS` | `python3 scripts/plugin_filter.py --write ~/.claude/settings.json` (every project), or `--write .claude/settings.json` in one project |
+| `INSTALL_CCUSAGE=1` | `scripts/install-tools.sh ccusage --approved` |
+
 ---
 
 ## 4. New project
