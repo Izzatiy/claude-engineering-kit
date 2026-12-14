@@ -305,7 +305,9 @@ def process(event: dict, env: dict | None = None) -> dict | None:
     omitted_signal = s_stats["omitted_signal"] + e_stats["omitted_signal"]
     footer = (
         f"\n[cek: output compressed {original:,} -> {compressed:,} chars; "
-        f"kept first {HEAD} and last {TAIL} lines of each stream plus {signal} error/warning/failure line(s) with context"
+        # Keyword matches, not confirmed errors: help text such as "--no-warn-conflicts" also matches.
+        f"kept first {HEAD} and last {TAIL} lines of each stream plus {signal} line(s) matching "
+        f"error/warning keywords, with context"
     )
     if omitted_signal:
         footer += f"; {omitted_signal} further matching line(s) omitted, see full log"

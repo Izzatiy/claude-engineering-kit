@@ -68,6 +68,15 @@ class Compression(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_footer_calls_kept_lines_keyword_matches(self):
+        # Help text has no errors, but option names such as --no-warn-conflicts match the keywords.
+        lines = [f"  --option-{i}  Plain description number {i}." for i in range(300)]
+        lines[150] = "  --no-warn-conflicts  Do not warn about broken dependencies."
+        result = co.process(bash_event("pip install --help", "\n".join(lines)), self.env)
+        footer = result["hookSpecificOutput"]["updatedToolOutput"]["stdout"].rsplit("[cek:", 1)[1]
+        self.assertIn("line(s) matching error/warning keywords", footer)
+        self.assertNotIn("error/warning/failure line(s)", footer)
+
     def test_failures_and_summary_survive(self):
         out = vitest_output()
         result = co.process(bash_event("npm test", out), self.env)
