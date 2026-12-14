@@ -281,6 +281,9 @@ def check_skills() -> None:
     ok(f"skills: {count} skills; always-loaded description budget {total_desc} chars (~{total_desc // 4} tokens upper bound)")
 
 
+SESSION_START_SOURCES = ("startup", "resume", "clear", "compact")
+
+
 def check_hooks() -> None:
     data = load_json(ROOT / "hooks" / "hooks.json")
     if not isinstance(data, dict) or not isinstance(data.get("hooks"), dict):
@@ -309,6 +312,12 @@ def check_hooks() -> None:
                     # rewrite was verified to escape a deny rule. Kit hooks may observe, never rewrite.
                     if script.is_file() and re.search(r"updatedInput|permissionDecision", script.read_text()):
                         fail(f"hooks.json: {event} hook {ref} rewrites tool input or makes permission decisions")
+    # The policy, profile and memory index must reach every way a session can begin, including a resumed
+    # conversation (--continue/--resume), which otherwise keeps a stale policy and no current memory index.
+    starts = data["hooks"].get("SessionStart", [])
+    for source in SESSION_START_SOURCES:
+        if not any(re.fullmatch(g.get("matcher") or ".*", source) for g in starts):
+            fail(f"hooks.json: SessionStart matcher does not cover '{source}'")
     ok(f"hooks: {n} handlers across {len(data['hooks'])} events wired to existing scripts")
 
 

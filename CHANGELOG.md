@@ -4,6 +4,14 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-14
+
+### Fixed
+- Resumed conversations (`claude --continue`, `claude --resume`, reopening a session in the app or on the web) now
+  get the current policy, profile and project memory index. The SessionStart matcher was `startup|clear|compact`,
+  so a resumed session kept the policy and memory from when it was first started. It is now
+  `startup|resume|clear|compact`, and the validator fails if any of the four is left out.
+
 ## [1.0.2] - 2026-12-14
 
 ### Fixed

@@ -12,7 +12,7 @@ The exact guidance text lives in `config/model-routing.json` and is shown by `/c
 
 | Mechanism | Scope | Enforced by Claude Code? |
 |---|---|---|
-| `CEK_PROFILE=<name>` (environment variable on the cloud environment, or in `settings.json` `env`) | New sessions: the SessionStart hook injects that profile's guidance | Guidance only (advisory) |
+| `CEK_PROFILE=<name>` (environment variable on the cloud environment, or in `settings.json` `env`) | New and resumed sessions (also after `/clear` and compaction): the SessionStart hook injects that profile's guidance | Guidance only (advisory) |
 | `/cek:profile <name>` | Current session: switches the guidance | Guidance only (advisory) |
 | `/model <model>`, `/effort <level>` | Current session's main model and effort | **Yes** |
 | `model` / `effortLevel`-style settings, `--model` flag | Session defaults | **Yes** (note: top-level `effortLevel` is ignored for 5.5 models; use `/effort` or per-model settings) |
