@@ -19,6 +19,58 @@ def run(cwd: str, **env):
     return proc
 
 
+def registered_session_start_commands(source: str) -> list[str]:
+    """Commands hooks/hooks.json registers for a SessionStart with this source (matchers are regexes)."""
+    import re
+    groups = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]["SessionStart"]
+    return [h["command"] for g in groups if re.fullmatch(g.get("matcher") or ".*", source)
+            for h in g["hooks"] if h.get("type") == "command"]
+
+
+class RegisteredMatcher(unittest.TestCase):
+    """Runs the hook exactly as hooks/hooks.json registers it, for every session source."""
+
+    def run_registered(self, source: str, cwd: str) -> str:
+        import os
+        import subprocess
+        cmds = registered_session_start_commands(source)
+        self.assertTrue(cmds, f"no SessionStart hook registered for source '{source}'")
+        out = []
+        for cmd in cmds:
+            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": os.environ.get("HOME", "/tmp"),
+                   "CLAUDE_PLUGIN_ROOT": str(ROOT)}
+            cmd = cmd.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT))
+            event = {"session_id": "t", "hook_event_name": "SessionStart", "source": source, "cwd": cwd}
+            proc = subprocess.run(["bash", "-c", cmd], input=json.dumps(event), capture_output=True, text=True,
+                                  env=env, cwd=cwd, timeout=60)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            out.append(json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"])
+        return "\n".join(out)
+
+    def test_every_source_is_registered(self):
+        for source in ("startup", "resume", "clear", "compact"):
+            with self.subTest(source=source):
+                self.assertTrue(registered_session_start_commands(source))
+
+    def test_resume_gets_current_policy_and_current_memory(self):
+        version = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())["version"]
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / ".git").mkdir()
+            mem = repo / "docs" / "memory"
+            mem.mkdir(parents=True)
+            index = mem / "MEMORY.md"
+            index.write_text("- marker-at-first-start\n")
+            self.assertIn("marker-at-first-start", self.run_registered("startup", str(repo)))
+            # Memory changes between the first session and the resume: the resume must see the new index.
+            index.write_text("- marker-updated-before-resume\n")
+            ctx = self.run_registered("resume", str(repo))
+            self.assertIn(f"[cek v{version} session policy]", ctx)
+            self.assertIn("Profile BALANCED", ctx)
+            self.assertIn("marker-updated-before-resume", ctx)
+            self.assertNotIn("marker-at-first-start", ctx)
+
+
 class SessionStart(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

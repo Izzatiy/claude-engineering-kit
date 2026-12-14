@@ -6,7 +6,7 @@
 |---|---|---|
 | Engineering standards, routing, methodology (global) | The kit plugin (`config/CLAUDE.md`, skills) | Policy at session start; skills on demand |
 | Stack, commands, conventions (per project) | `CLAUDE.md` in the project root | Always (Claude Code loads it) |
-| Memory index (per project) | `docs/memory/MEMORY.md` | First 40 lines / 2,200 chars injected at session start, labelled as project data |
+| Memory index (per project) | `docs/memory/MEMORY.md` | First 40 lines / 2,200 chars injected when a session starts, resumes, is cleared or compacted, labelled as project data |
 | Architecture, design system, decisions, status, bugs, debt | `docs/memory/*.md` | On demand: Claude reads the file the index points to, or asks `cek:code-explorer` (Haiku) |
 | Path-specific rules | `.claude/rules/*.md` with `paths:` frontmatter | Only when matching files are touched |
 
