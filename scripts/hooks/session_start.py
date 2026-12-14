@@ -126,9 +126,10 @@ def main() -> int:
     if os.environ.get("CEK_SESSION_CONTEXT", "").lower() in {"off", "0", "false", "no"}:
         return 0
     try:
-        raw = sys.stdin.read()
+        # UTF-8 explicitly: on Windows, text stdin uses the local code page and would garble non-Latin paths.
+        raw = sys.stdin.buffer.read().decode("utf-8", "replace")
         event = json.loads(raw) if raw.strip() else {}
-    except ValueError:
+    except (ValueError, OSError, AttributeError):  # bad JSON, or no usable stdin
         event = {}
     try:
         context = build_context(event)

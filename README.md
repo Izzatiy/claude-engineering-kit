@@ -81,7 +81,7 @@ changing `config/`. Releases: [docs/maintenance.md](docs/maintenance.md).
 
 ## Status
 
-Version 1.0.0. Static checks and unit tests pass; hooks, install/update/uninstall, marketplace install from this
+Version 1.0.1. Static checks and unit tests pass; hooks, install/update/uninstall, marketplace install from this
 private repository, cross-repository reuse, memory isolation and scenario evals were exercised in a real Claude Code
 2.1.346 cloud session. Measured fixed cost: 1,650 context tokens per session. The kit is installed on the owner's claude.ai account
 and was verified to sync into a fresh cloud session: see [docs/validation.md](docs/validation.md).

@@ -43,6 +43,9 @@ class NoisyDetection(unittest.TestCase):
             "python3 -m pip install -r requirements.txt", "cargo build --release", "docker build .",
             "cd web && npm ci", "CI=1 npm test", "sudo -E apt-get install -y jq", "timeout 300 npm test",
             "time make", "./gradlew test", "cat storage/logs/laravel.log", "go test ./...",
+            # Windows: the py launcher, executable suffixes, backslash paths
+            "py -m pip install -r requirements.txt", "py -3.12 -m pytest", "npm.cmd install",
+            "python.exe -m pytest", r"C:\\tools\\node\\npm.cmd test",
         ]:
             with self.subTest(cmd=cmd):
                 self.assertTrue(co.is_noisy(cmd))
@@ -51,7 +54,7 @@ class NoisyDetection(unittest.TestCase):
         for cmd in [
             "git diff", "git log --oneline -20", "cat src/App.tsx", "ls -la", "rg -n TODO src",
             "sed -n '1,200p' composer.json", "head -100 README.md", "python3 script.py", "echo npm",
-            "grep -rn 'npm' .", "jq . package.json",
+            "grep -rn 'npm' .", "jq . package.json", "seq 1 3000", "py script.py", "py -m http.server",
         ]:
             with self.subTest(cmd=cmd):
                 self.assertFalse(co.is_noisy(cmd))
@@ -197,6 +200,22 @@ class ScriptEntryPoint(unittest.TestCase):
         proc = run_script(HOOK, "{not json")
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(proc.stdout, "")
+
+    def test_non_latin_output_survives_a_non_utf8_locale(self):
+        # Windows reads piped stdin in the local code page; PYTHONIOENCODING=cp1252 reproduces that here.
+        line = "Ўрнатилмоқда пакет — тайёр ✓"
+        out = "\n".join(f"{line} {i}" for i in range(400))
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = run_script(HOOK, json.dumps(bash_event("npm install", out), ensure_ascii=False),
+                              {"CLAUDE_PLUGIN_DATA": tmp, "PYTHONIOENCODING": "cp1252"})
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            new = json.loads(proc.stdout)["hookSpecificOutput"]["updatedToolOutput"]["stdout"]
+            self.assertEqual(new.splitlines()[0], f"{line} 0")
+
+    def test_fallback_log_dir_uses_the_system_temp_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(co.data_dir({}), Path(tempfile.gettempdir()) / "cek")
+            self.assertEqual(co.data_dir({"CLAUDE_PLUGIN_DATA": tmp}), Path(tmp))
 
     def test_end_to_end_json(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -25,6 +25,7 @@ import os
 import re
 import shlex
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -83,6 +84,22 @@ def _strip_wrappers(tokens: list[str]) -> list[str]:
     return tokens[i:]
 
 
+def command_name(token: str) -> str:
+    """Base name of a command, without a Windows executable suffix (npm.cmd, python.exe -> npm, python)."""
+    name = token.replace("\\", "/").rsplit("/", 1)[-1]
+    lower = name.lower()
+    for ext in (".exe", ".cmd", ".bat"):
+        if lower.endswith(ext):
+            return name[: -len(ext)]
+    return name
+
+
+def read_stdin() -> str:
+    """Hook input is UTF-8 JSON. Decode it as UTF-8 explicitly: on Windows, Python's text stdin uses the
+    local code page (e.g. cp1252), which would garble or drop non-Latin output such as Cyrillic."""
+    return sys.stdin.buffer.read().decode("utf-8", "replace")
+
+
 def is_noisy(command: str) -> bool:
     segments = re.split(r"&&|\|\||;|\||\n", command)
     for seg in segments:
@@ -96,13 +113,16 @@ def is_noisy(command: str) -> bool:
         tokens = _strip_wrappers(tokens)
         if not tokens:
             continue
-        head = os.path.basename(tokens[0])
+        head = command_name(tokens[0])
         if head in NOISY_COMMANDS:
             return True
         if head in {"php"} and len(tokens) > 1 and tokens[1] in {"artisan", "vendor/bin/phpunit", "vendor/bin/pest"}:
             return True
-        if head.startswith("python") and len(tokens) > 2 and tokens[1] == "-m" and tokens[2] in PYTHON_MODULES:
-            return True
+        if head.startswith("python") or head == "py":  # "py" is the Windows Python launcher
+            # python -m pip, py -m pip, py -3.12 -m pytest
+            m = tokens.index("-m") if "-m" in tokens[1:3] else -1
+            if m > 0 and len(tokens) > m + 1 and tokens[m + 1] in PYTHON_MODULES:
+                return True
         if head in {"cat", "less", "more"} and any(t.endswith((".log", ".out")) for t in tokens[1:]):
             return True
         if head.startswith("./") or "/" in tokens[0]:
@@ -161,7 +181,8 @@ def compress_lines(lines: list[str]) -> tuple[list[str], dict]:
 
 def data_dir(env) -> Path:
     base = env.get("CLAUDE_PLUGIN_DATA")
-    return Path(base) if base else Path(env.get("TMPDIR") or "/tmp") / "cek"
+    # tempfile honours TMPDIR/TEMP/TMP, so the fallback is also right on Windows (no "/tmp" there).
+    return Path(base) if base else Path(tempfile.gettempdir()) / "cek"
 
 
 def project_key(env, event: dict) -> str:
@@ -300,7 +321,7 @@ def process(event: dict, env: dict | None = None) -> dict | None:
 
 def main() -> int:
     try:
-        raw = sys.stdin.read()
+        raw = read_stdin()
         event = json.loads(raw) if raw.strip() else {}
         result = process(event)
     except Exception:
