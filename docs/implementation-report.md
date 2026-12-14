@@ -172,8 +172,8 @@ See [compatibility.md](compatibility.md). In short:
 - CI has read-only permissions [T].
 - Untrusted-content and prompt-injection rules in the policy [T]. Four AI-directed READMEs were detected and ignored
   during the evaluation.
-- `main` is protected by a ruleset. Remaining: Dependabot PR #1 (`actions/checkout` 4 → 7) awaits review; pin the
-  action to a commit SHA when merging.
+- `main` is protected by a ruleset. Dependabot PR #1 (`actions/checkout` 4 → 7) was merged on 2026-12-14 and CI
+  passed on `main`. Remaining: pin the action to a verified commit SHA (SECURITY.md).
 
 ## 13. Validation results
 
@@ -282,7 +282,8 @@ setup script with `DISABLE_SYNCED_PLUGINS`.
 
 Still open:
 1. **Other cloud environments:** paste the same setup script into each environment you code in (each has its own).
-2. **Dependabot PR #1** (`actions/checkout` 4 → 7): review it; pin the action to a commit SHA when merging.
+2. **Pin `actions/checkout`:** Dependabot PR #1 (4 → 7) was merged on 2026-12-14 and CI passed. Replace `@v7` in
+   `.github/workflows/validate.yml` with the full commit SHA of that release once you have verified it.
 3. **Usage credits:** billing was checked on 2026-12-14 ([model-routing](model-routing.md#fable)): Fable is included
    up to 50% of weekly limits, then bills usage credits, and `claude -p` runs never ask. Check that claude.ai
    Settings → Usage → Usage credits is off unless you want paid overage. Fable and the advisor stay disabled in the kit.
