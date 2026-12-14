@@ -4,6 +4,13 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-14
+
+### Fixed
+- The shortened-output note no longer calls the kept lines "error/warning/failure lines". They are lines matching
+  error or warning keywords, and help text such as `--no-warn-conflicts` matches too. The note now says
+  "line(s) matching error/warning keywords". What is kept is unchanged.
+
 ### Documentation
 - Hooks verified on native Windows with 1.0.1 (session policy, agents, output shortening).
 
