@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove the Claude Engineering Kit from this machine. Prints the plan unless --yes is given.
+# Remove the CEK Engineering Kit from this machine. Prints the plan unless --yes is given.
 #
 #   scripts/uninstall.sh [--yes] [--keep-marketplace] [--tools]
 #

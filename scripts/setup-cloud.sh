@@ -1,12 +1,12 @@
 #!/bin/bash
-# Claude Engineering Kit (cek): setup script for Claude Code cloud environments.
+# CEK Engineering Kit (cek): setup script for Claude Code cloud environments.
 #
 # Where: claude.ai -> Claude Code -> environment settings -> "Setup script". Paste this whole file.
 # When it runs: as root, each time a fresh container is built for a session in that environment,
 # after repositories are cloned and before Claude Code starts. It does not run on resume.
 #
 # Properties
-#   * Self-contained: needs neither the private kit repository nor any credential. The plugin itself
+#   * Self-contained: needs neither the kit repository nor any credential. The plugin itself
 #     (agents, skills, hooks) comes from the account-level marketplace; see docs/installation.md.
 #   * Idempotent: re-running changes nothing that is already in place. No existing value in
 #     ~/.claude/settings.json is overwritten; a backup is written before any change.
@@ -35,7 +35,7 @@ mkdir -p "$CEK_TMP" "$CLAUDE_HOME" || { log "cannot create $CLAUDE_HOME; skippin
 trap 'rm -rf "$CEK_TMP"' EXIT
 
 # BEGIN GENERATED: cloud-pins
-CEK_VERSION="1.0.3"
+CEK_VERSION="1.0.4"
 CCUSAGE_VERSION="20.1.3"
 CCUSAGE_INTEGRITY="sha512-s76173gBeF5uBeQJjqDgfxH24O6iLNAxmU1lS0dhIuXGo44lljUflBv6fDGn0uKA8vJjuSUJt76topodKrU3Vg=="
 CCUSAGE_NATIVE_VERSION="20.1.3"
@@ -73,7 +73,7 @@ CEK_SETTINGS
 
 # BEGIN GENERATED: cloud-policy
 cat > "$CEK_TMP/CLAUDE.md" <<'CEK_POLICY'
-# Engineering policy (Claude Engineering Kit)
+# Engineering policy (CEK Engineering Kit)
 Quality first; save usage only where it costs no quality. Scale effort to the task.
 
 - Simple, clear tasks (a fix, a small change, a question about known code): do them directly. No subagents, no plan, no ADR, no extra review pass.
@@ -89,7 +89,7 @@ Quality first; save usage only where it costs no quality. Scale effort to the ta
 CEK_POLICY
 # END GENERATED: cloud-policy
 
-log "Claude Engineering Kit v$CEK_VERSION cloud setup"
+log "CEK Engineering Kit v$CEK_VERSION cloud setup"
 
 # Optional: add enabledPlugins=false entries for unrelated synced account plugins to the fragment.
 if [ -n "$DISABLE_SYNCED_PLUGINS" ] && command -v python3 >/dev/null 2>&1; then

@@ -1,4 +1,4 @@
-# Engineering policy (Claude Engineering Kit)
+# Engineering policy (CEK Engineering Kit)
 Quality first; save usage only where it costs no quality. Scale effort to the task.
 
 - Simple, clear tasks (a fix, a small change, a question about known code): do them directly. No subagents, no plan, no ADR, no extra review pass.

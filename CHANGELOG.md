@@ -4,6 +4,16 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-30
+
+### Added
+- MIT license, plugin icon, and README sections for example prompts, hook behaviour, stored data and troubleshooting.
+
+### Changed
+- The display name is now "CEK Engineering Kit". The plugin name (`cek`), its commands and the marketplace name are
+  unchanged, so existing installations update normally.
+- Documentation no longer assumes a private repository.
+
 ## [1.0.3] - 2026-12-14
 
 ### Fixed

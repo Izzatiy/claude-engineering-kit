@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SessionStart hook for the Claude Engineering Kit (cek).
+"""SessionStart hook for the CEK Engineering Kit (cek).
 
 Injects, as additionalContext:
   1. the global engineering policy (config/CLAUDE.md),
