@@ -1,0 +1,21 @@
+{
+  "name": "cek",
+  "displayName": "CEK Engineering Kit",
+  "version": "1.0.4",
+  "description": "Model-routed specialist agents for Claude Code (Opus, Sonnet, Haiku) with skills for UI/UX, security, testing, debugging, architecture and per-project memory. Markdown only: no hooks, no scripts.",
+  "author": {
+    "name": "Izzatiy"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Izzatiy/claude-engineering-kit",
+  "keywords": [
+    "engineering",
+    "model-routing",
+    "token-optimization",
+    "subagents",
+    "ui-ux",
+    "memory",
+    "security",
+    "testing"
+  ]
+}

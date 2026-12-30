@@ -4,6 +4,11 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+### Added
+- `community/`: a Markdown-only edition (7 agents, 11 skills, no hooks or scripts) for Anthropic's plugin directory,
+  which accepts hooks and scripts only from Verified organizations. `scripts/build_community.py` generates it from the
+  kit, and the unit tests fail when it is out of date. The full kit is unchanged.
+
 ## [1.0.4] - 2026-12-30
 
 ### Added
