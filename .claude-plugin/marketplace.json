@@ -3,7 +3,7 @@
   "owner": {
     "name": "Izzatiy"
   },
-  "description": "Private marketplace for the Claude Engineering Kit (single plugin: cek).",
+  "description": "Marketplace for the CEK Engineering Kit (single plugin: cek).",
   "plugins": [
     {
       "name": "cek",

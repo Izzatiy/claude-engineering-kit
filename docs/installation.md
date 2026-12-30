@@ -20,9 +20,9 @@ allowed to operate claude.ai's Settings, Customize or Plugins pages.
 
 1. Open **https://claude.ai/customize/plugins** (or Customize → Plugins in the claude.ai menu).
 2. Select **Add → Add marketplace** and enter `Izzatiy/claude-engineering-kit`.
-3. The repository is private. When the dialog asks, select **Connect GitHub**, then **Install the Claude GitHub
+3. Only if you use a private copy or fork: when the dialog asks, select **Connect GitHub**, then **Install the Claude GitHub
    App** and grant it access to *only* `claude-engineering-kit` (least privilege; it needs read access).
-4. In the marketplace, open **Claude Engineering Kit (cek)** and select **Add**.
+4. In the marketplace, open **CEK Engineering Kit (cek)** and select **Add**.
 5. Optional but recommended: also add **frontend-design** from Anthropic's marketplace (same page).
 6. Updates: open the marketplace menu → **Check for updates**, or turn on **Sync automatically**
    (available for github.com marketplaces). Claude Code picks up a new version at the next session start
@@ -37,7 +37,7 @@ Turn off: open the plugin → toggle off. Remove: plugin menu → **Remove**. Re
 Note on other surfaces: account plugins also appear in claude.ai chat and Cowork. Chat loads only the skills
 (it skips agents and hooks), so the kit's skills are available there but the session policy hook is not.
 
-### Fallback A: private repo cannot be connected
+### Fallback A: the repository cannot be connected
 
 Build an upload archive and use **Add → Upload plugin**:
 
@@ -60,7 +60,7 @@ sessions for single-repository sessions only and duplicates the kit per project,
 ### Setup script
 
 Paste the whole of [`scripts/setup-cloud.sh`](../scripts/setup-cloud.sh) into the environment's **Setup script**
-field (in a Claude Code session on claude.ai/code, the environment name in the title bar → **Edit** → **Setup script**). Each environment has its own script: add it to every environment you code in. It is self-contained (it does not fetch the private kit repo), idempotent, non-interactive and always exits 0.
+field (in a Claude Code session on claude.ai/code, the environment name in the title bar → **Edit** → **Setup script**). Each environment has its own script: add it to every environment you code in. It is self-contained (it does not fetch the kit repository), idempotent, non-interactive and always exits 0.
 It runs as root when a fresh container is built, before Claude Code starts. It:
 
 - merges the kit's deny rules (secrets, keys, credential files) into `~/.claude/settings.json` without overwriting
@@ -126,7 +126,7 @@ git clone https://github.com/Izzatiy/claude-engineering-kit.git
 cd claude-engineering-kit && scripts/setup-local.sh --statusline --frontend-design
 ```
 
-Uses your own git credentials for the private repository; the script stores none. If the account-level plugin is
+The script stores no credentials. If the account-level plugin is
 already installed, it also syncs to your local Claude Code and you can skip the plugin install (keep the settings
 merge and status line: `scripts/setup-local.sh --source local` is safe to re-run).
 

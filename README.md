@@ -1,9 +1,9 @@
-# Claude Engineering Kit (`cek`)
+# CEK Engineering Kit (`cek`)
 
 Centralized cloud-first AI engineering infrastructure for Claude Code: intelligent model routing, token
 optimization, UI/UX development, persistent project memory and software engineering automation.
 
-One private repository, delivered to every Claude Code session on your account (local and cloud) as an
+One repository, delivered to every Claude Code session on your account (local and cloud) as an
 account-level plugin. No API keys, no proxies, no extra paid usage. Measured fixed cost: about 1,650 context tokens
 per session, with simple tasks handled directly (no agents, no plan, no review pass).
 
@@ -20,19 +20,60 @@ per session, with simple tasks handled directly (no agents, no plan, no review p
 
 ## Quick start
 
-1. **Account:** claude.ai → Customize → Plugins → Add → Add marketplace → `Izzatiy/claude-engineering-kit`
-   (connect GitHub and grant the Claude GitHub App access to this repository only) → add **cek**.
+1. **Account:** claude.ai → Customize → Plugins → Add → Add marketplace → `Izzatiy/claude-engineering-kit` → add **cek**.
 2. **Cloud environment:** paste [`scripts/setup-cloud.sh`](scripts/setup-cloud.sh) as the environment's setup
    script. Optional variables: `CEK_PROFILE=balanced`.
 3. **Each project:** run `/cek:init-project` once and commit the files it creates.
 
-Local machine only (does not reach cloud sessions; needs git access to this private repository), in Claude Code:
+Local machine only (does not reach cloud sessions), in Claude Code:
 
 ```
 /plugin install cek --marketplace Izzatiy/claude-engineering-kit
 ```
 
 Details, fallbacks and the scripted local installation: [docs/installation.md](docs/installation.md).
+
+## Example prompts
+
+- "Where is the retry logic for failed payments? Search the whole repo." → `cek:code-explorer` searches on Haiku and
+  returns file and line references.
+- "Review the upload endpoint I just changed for security problems." → `cek:security-auditor` reports findings
+  and makes no edits.
+- "Build a settings page that matches our existing design." → the `cek:ui-ux` skill finds your design system first,
+  then builds and checks every state.
+- `/cek:init-project` → creates `CLAUDE.md` and `docs/memory/` in the current project without overwriting anything.
+- `/cek:profile eco` → switches the working profile's guidance.
+
+## What it runs and stores
+
+Two hooks run automatically, both local Python scripts (`python3` is required). Neither makes network calls,
+rewrites a command or decides a permission.
+
+| Hook | What it does | Turn it off |
+|---|---|---|
+| SessionStart | Adds [a short engineering policy](config/CLAUDE.md), the active profile and the start of the project's `docs/memory/MEMORY.md` to Claude's context | `CEK_SESSION_CONTEXT=off` |
+| PostToolUse (Bash) | Replaces long, successful output of build, test and package commands with a shortened version. Lines matching error/warning keywords are kept (up to 400), and Claude is told where the full log is | `CEK_COMPRESS=off`, or `CEK_RAW=1` before one command |
+
+**Data and privacy:** the kit sends nothing anywhere: no telemetry, no accounts, no remote service. The compression
+hook writes two things to the plugin's data folder on your machine:
+
+- the full original output of the commands it shortens, which can include anything those commands printed. Files are
+  readable only by you, and logs older than 2 days or beyond the newest 50 per project are removed when a new one is saved;
+- one statistics line per shortened output: time, project folder name, command name and sizes.
+
+Delete that folder at any time. The scripts in `scripts/` other than the hooks run only when you start them.
+The setup and update scripts call `claude plugin` to install or update the kit. One optional npm package (ccusage,
+pinned and hash-checked) is downloaded only if you ask for it: `scripts/install-tools.sh ccusage --approved`, or
+`INSTALL_CCUSAGE=1` in `scripts/setup-cloud.sh`.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The session doesn't know its profile | Start a new session after installing; check that `python3 --version` works |
+| You need a command's complete output | Prefix it with `CEK_RAW=1`, or open the log file named in the shortened output |
+| Agents are missing | Run `/reload-plugins`, then check `/plugin` → Installed |
+| Windows | See [the Windows notes](docs/installation.md#windows) |
 
 ## Documentation
 
@@ -53,7 +94,7 @@ Details, fallbacks and the scripted local installation: [docs/installation.md](d
 ## Repository layout
 
 ```
-.claude-plugin/   plugin.json, marketplace.json
+.claude-plugin/   plugin.json, marketplace.json, icon.png
 agents/           7 specialist agents
 skills/           12 skills (SKILL.md + references/scripts loaded on demand)
 hooks/            hooks.json
@@ -81,9 +122,10 @@ changing `config/`. Releases: [docs/maintenance.md](docs/maintenance.md).
 
 ## Status
 
-Version 1.0.3. Static checks and unit tests pass; hooks, install/update/uninstall, marketplace install from this
-private repository, cross-repository reuse, memory isolation and scenario evals were exercised in a real Claude Code
-2.1.346 cloud session. Measured fixed cost: 1,650 context tokens per session. The kit is installed on the owner's claude.ai account
-and was verified to sync into a fresh cloud session: see [docs/validation.md](docs/validation.md).
+Static checks and unit tests pass in CI. Runtime results, measurements and what was not tested:
+[docs/validation.md](docs/validation.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
-This repository must stay private. It is not licensed for redistribution.
+## License
+
+[MIT](LICENSE). This is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code
+are trademarks of Anthropic.

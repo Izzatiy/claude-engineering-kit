@@ -2,7 +2,7 @@
 
 ## Principles
 
-- The repository is private. The Claude GitHub App gets read access to this repository only.
+- The source is open (MIT), so everything the kit runs can be reviewed before installing.
 - No credentials anywhere: no tokens, passwords or API keys in scripts, settings or documentation. The validator
   scans every file for secret patterns and CI runs it on every push.
 - No interception of Claude authentication, no API proxies, no `ANTHROPIC_BASE_URL` changes, no API keys. Tools
@@ -50,5 +50,5 @@ allowlist). Use the cloud environment's limited network mode; do not switch to u
 
 ## Reporting
 
-Report a vulnerability in the kit to the repository owner privately (not in a public issue). Rotate any credential
+Report a vulnerability privately, not in a public issue: repository → **Security** → **Report a vulnerability**. Rotate any credential
 that may have been exposed before anything else.

@@ -23,9 +23,9 @@ claude.ai account ──(Add marketplace: Izzatiy/claude-engineering-kit, Claude
 
 | Decision | Why | Alternative rejected |
 |---|---|---|
-| Distribute as an account-level plugin from a private GitHub marketplace | Reaches every local and cloud session, updates centrally, authenticated by the Claude GitHub App, no tokens in scripts | Cloning the kit in a setup script: needs a credential and setup scripts cannot read secrets |
+| Distribute as an account-level plugin from a GitHub marketplace | Reaches every local and cloud session, updates centrally, no tokens in scripts | Cloning the kit in a setup script: needs a credential and setup scripts cannot read secrets |
 | Global policy injected by a SessionStart hook | Versioned with the plugin, updates with it, budgeted below the 10,000-character hook limit | `~/.claude/CLAUDE.md` in every VM: drifts and needs the setup script (kept only as fallback `WITH_CLAUDE_MD=1`) |
-| Self-contained setup script with generated blocks | Works without access to the private repo; `render_docs.py` keeps embedded settings/policy/pins in sync; CI checks drift | Fetching config at setup time |
+| Self-contained setup script with generated blocks | Works without access to the kit repository; `render_docs.py` keeps embedded settings/policy/pins in sync; CI checks drift | Fetching config at setup time |
 | Project memory in the project repository | Cloud VMs are ephemeral; auto memory is machine-local; repository files are versioned, reviewed and isolated per project | `autoMemoryDirectory` (needs workspace trust, absolute path), third-party memory daemons (claude-mem) |
 | Routing as agent frontmatter + policy | Model, effort and tools are enforced per agent; no proxy, no API key, no hooks needed | model-router hooks, Pantheon (see third-party evaluation) |
 | Output compression after the fact (PostToolUse) | Never changes the command, keeps every error/warning line, saves the full log; inert for failed commands | Rewriting commands before they run (RTK): a rewrite changes what permission rules judge, and one was verified to escape a deny rule |

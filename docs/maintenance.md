@@ -47,7 +47,7 @@ installs a pinned Claude Code version.
 - `merge_settings.py` and `setup-cloud.sh` back up the target settings file before every change, never overwrite an
   earlier backup, and write atomically. Invalid JSON targets are left untouched (exit code 2).
 - Project memory is in each project's git history.
-- The kit repository itself is the source of truth; keep it private. `main` is protected by the `protect-main`
+- The kit repository itself is the source of truth. It is public: never commit private data. `main` is protected by the `protect-main`
   ruleset (Settings → Rules → Rulesets): pull request and `validate` check required, no force push or deletion.
 
 ## Upkeep checklist (monthly)

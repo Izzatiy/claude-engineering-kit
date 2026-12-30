@@ -1,11 +1,12 @@
 {
   "name": "cek",
-  "displayName": "Claude Engineering Kit",
-  "version": "1.0.3",
+  "displayName": "CEK Engineering Kit",
+  "version": "1.0.4",
   "description": "Cloud-first engineering kit: model-routed specialist agents (Opus/Sonnet/Haiku, optional Fable), token-optimization hooks, project-isolated memory workflow, UI/UX, security, testing and architecture skills.",
   "author": {
     "name": "Izzatiy"
   },
+  "license": "MIT",
   "repository": "https://github.com/Izzatiy/claude-engineering-kit",
   "keywords": [
     "engineering",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static validation for the Claude Engineering Kit. Stdlib only; used locally and in CI.
+"""Static validation for the CEK Engineering Kit. Stdlib only; used locally and in CI.
 
   python3 scripts/validate.py            # all checks, exit 1 on any failure
   python3 scripts/validate.py --json     # machine-readable result
@@ -158,7 +158,7 @@ def check_manifests() -> dict:
     for key in ("name", "owner"):
         if key not in market:
             fail(f"marketplace.json: missing '{key}'")
-    extra = sorted(p.name for p in (ROOT / ".claude-plugin").iterdir() if p.name not in {"plugin.json", "marketplace.json"})
+    extra = sorted(p.name for p in (ROOT / ".claude-plugin").iterdir() if p.name not in {"plugin.json", "marketplace.json", "icon.png"})
     if extra:
         fail(f".claude-plugin/ must only hold manifests, found: {extra}")
     if (ROOT / "bin").exists():

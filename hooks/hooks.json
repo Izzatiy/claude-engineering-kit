@@ -1,5 +1,5 @@
 {
-  "description": "Claude Engineering Kit hooks. SessionStart: inject global policy, active profile and project-memory index (scripts/hooks/session_start.py). PostToolUse(Bash): compress noisy successful output while keeping all error/warning lines and saving the full log (scripts/hooks/compress_output.py).",
+  "description": "CEK Engineering Kit hooks. SessionStart: inject global policy, active profile and project-memory index (scripts/hooks/session_start.py). PostToolUse(Bash): compress noisy successful output while keeping all error/warning lines and saving the full log (scripts/hooks/compress_output.py).",
   "hooks": {
     "SessionStart": [
       {

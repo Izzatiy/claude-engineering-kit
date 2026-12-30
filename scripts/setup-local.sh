@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install the Claude Engineering Kit for Claude Code on THIS machine (macOS / Linux / WSL).
+# Install the CEK Engineering Kit for Claude Code on THIS machine (macOS / Linux / WSL).
 # A local install does not reach cloud sessions; for those, add the marketplace at claude.ai
 # (docs/installation.md, "Account level").
 #
 #   scripts/setup-local.sh [--source github|local] [--statusline] [--frontend-design] [--dry-run]
 #
-#   --source github   (default) add the private GitHub marketplace <owner>/<repo>; uses your own git
+#   --source github   (default) add the GitHub marketplace <owner>/<repo>; uses your own git
 #                     credentials (gh auth / SSH / credential helper). No token is stored by this script.
 #   --source local    add this checkout as a directory marketplace (development; update with git pull)
 #   --statusline      install the kit status line (model, effort, context %, cache, 5h/7d plan usage)
