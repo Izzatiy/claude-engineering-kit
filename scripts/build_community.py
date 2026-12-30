@@ -78,7 +78,7 @@ REWRITES: dict[str, list[tuple[str, str]]] = {
          "available browser tool, and collect the browser console errors.\n"),
     ],
     "skills/security/references/ci-and-supply-chain.md": [
-        ("Never use `curl | sh` installers for unreviewed scripts; download,",
+        (re.compile(r"Never use `[^`]+` installers for unreviewed scripts; download,"),
          "Never pipe a downloaded installer straight into a shell; download,"),
     ],
     "templates/CLAUDE.md": [("`npx vitest run", "`vitest run")],
