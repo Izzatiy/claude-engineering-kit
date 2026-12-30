@@ -39,6 +39,7 @@ Commands you run yourself:
 The plugin collects nothing and sends nothing to its author or to any other service. The agents and skills work
 through Claude Code, with its normal permission prompts. Project memory is ordinary Markdown in your own repository:
 you review it and commit it yourself. The skills tell Claude never to store secrets or personal data there.
+Full text: [privacy policy](PRIVACY.md).
 
 ## Troubleshooting
 

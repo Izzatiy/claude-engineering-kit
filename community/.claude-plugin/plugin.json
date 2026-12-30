@@ -17,5 +17,9 @@
     "memory",
     "security",
     "testing"
-  ]
+  ],
+  "homepage": "https://github.com/Izzatiy/claude-engineering-kit",
+  "documentationUrl": "https://github.com/Izzatiy/claude-engineering-kit/blob/main/community/README.md",
+  "supportUrl": "https://github.com/Izzatiy/claude-engineering-kit/issues",
+  "privacyPolicyUrl": "https://github.com/Izzatiy/claude-engineering-kit/blob/main/community/PRIVACY.md"
 }

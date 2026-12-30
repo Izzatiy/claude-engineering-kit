@@ -6,7 +6,7 @@
 
 The directory accepts hooks, scripts and other programs only from Verified organizations. The community
 edition is therefore Markdown only: the same agents and skills, without the hooks, the scripts and the
-skills or passages that depend on them. community/README.md is written by hand; everything else is generated.
+skills or passages that depend on them. community/README.md and PRIVACY.md are written by hand; everything else is generated.
 """
 from __future__ import annotations
 
@@ -17,12 +17,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "community"
-HANDWRITTEN = {"README.md"}
+HANDWRITTEN = {"README.md", "PRIVACY.md"}
 
 SKIP_SKILLS = {"usage-report"}  # built around scripts and an optional npm tool
 MANIFEST_KEYS = ("name", "displayName", "version", "description", "author", "license", "repository", "keywords")
 DESCRIPTION = ("Model-routed specialist agents for Claude Code (Opus, Sonnet, Haiku) with skills for UI/UX, security, "
                "testing, debugging, architecture and per-project memory. Markdown only: no hooks, no scripts.")
+COMMUNITY_URL = "https://github.com/Izzatiy/claude-engineering-kit/blob/main/community"
+LINKS = {
+    "homepage": "https://github.com/Izzatiy/claude-engineering-kit",
+    "documentationUrl": f"{COMMUNITY_URL}/README.md",
+    "supportUrl": "https://github.com/Izzatiy/claude-engineering-kit/issues",
+    "privacyPolicyUrl": f"{COMMUNITY_URL}/PRIVACY.md",
+}
 AGENT_KEYS = {"name", "description", "model", "effort", "tools"}
 SKILL_KEYS = {"name", "description", "argument-hint", "disable-model-invocation"}
 # A plugin may not ship a file named CLAUDE.md.
@@ -109,7 +116,7 @@ def keep_frontmatter(text: str, keys: set[str]) -> str:
 def build() -> dict[str, bytes]:
     files: dict[str, bytes] = {}
     manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    manifest = {k: manifest[k] for k in MANIFEST_KEYS} | {"description": DESCRIPTION}
+    manifest = {k: manifest[k] for k in MANIFEST_KEYS} | {"description": DESCRIPTION} | LINKS
     files[".claude-plugin/plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
     files[".claude-plugin/icon.png"] = (ROOT / ".claude-plugin" / "icon.png").read_bytes()
     files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
@@ -177,7 +184,7 @@ def main(argv: list[str]) -> int:
         problems += [f"{r}: unexpected file" for r in have if r not in want and r not in HANDWRITTEN]
     extra = {r: (OUT / r).read_bytes() for r in HANDWRITTEN if (OUT / r).is_file()}
     if len(extra) != len(HANDWRITTEN):
-        problems.append("README.md: missing")
+        problems += [f"{r}: missing" for r in sorted(HANDWRITTEN - set(extra))]
     problems += lint(want | extra)
     for p in problems:
         print(f"build_community: community/{p}")
