@@ -4,6 +4,11 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-30
+
+### Fixed
+- The community edition's manifest names its icon, so the plugin directory can show it. Nothing else changed.
+
 ## [1.0.5] - 2026-12-30
 
 ### Added

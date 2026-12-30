@@ -1,7 +1,7 @@
 {
   "name": "cek",
   "displayName": "CEK Engineering Kit",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Model-routed specialist agents for Claude Code (Opus, Sonnet, Haiku) with skills for UI/UX, security, testing, debugging, architecture and per-project memory. Markdown only.",
   "author": {
     "name": "Izzatiy"
@@ -18,6 +18,7 @@
     "security",
     "testing"
   ],
+  "icon": "./.claude-plugin/icon.png",
   "homepage": "https://github.com/Izzatiy/claude-engineering-kit",
   "documentationUrl": "https://github.com/Izzatiy/claude-engineering-kit/blob/main/community/README.md",
   "supportUrl": "https://github.com/Izzatiy/claude-engineering-kit/issues",

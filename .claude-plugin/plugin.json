@@ -1,7 +1,7 @@
 {
   "name": "cek",
   "displayName": "CEK Engineering Kit",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Cloud-first engineering kit: model-routed specialist agents (Opus/Sonnet/Haiku, optional Fable), token-optimization hooks, project-isolated memory workflow, UI/UX, security, testing and architecture skills.",
   "author": {
     "name": "Izzatiy"

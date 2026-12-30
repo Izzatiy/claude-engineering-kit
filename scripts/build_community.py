@@ -25,6 +25,7 @@ DESCRIPTION = ("Model-routed specialist agents for Claude Code (Opus, Sonnet, Ha
                "testing, debugging, architecture and per-project memory. Markdown only.")
 COMMUNITY_URL = "https://github.com/Izzatiy/claude-engineering-kit/blob/main/community"
 LINKS = {
+    "icon": "./.claude-plugin/icon.png",
     "homepage": "https://github.com/Izzatiy/claude-engineering-kit",
     "documentationUrl": f"{COMMUNITY_URL}/README.md",
     "supportUrl": "https://github.com/Izzatiy/claude-engineering-kit/issues",
