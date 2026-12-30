@@ -13,24 +13,13 @@ description: "Test strategy and test writing (unit, integration, e2e, Playwright
 | Shared code, API contracts, DB schema, auth, payments, config, dependencies | affected tests | full relevant suite + type check + lint |
 | Release / high-risk refactor | affected tests | full suite, E2E smoke |
 
-Run the narrowest command first and read only the failure section of the output (`--reporter=dot`, `-q`, `--silent`, `--no-coverage`).
+Run the narrowest test first, with the quietest reporter, and read only the failure section of the output.
 
 ## Detect the stack (don't guess)
-`package.json` scripts, `vitest.config.*`, `jest.config.*`, `playwright.config.*`, `phpunit.xml`, `pest`, `pyproject.toml`/`pytest.ini`, `go.mod`, `Cargo.toml`.
+Use the test tool, scripts and helpers the project already configures.
 
-## Targeted commands
-Run JavaScript tools through the project's own scripts or package runner.
-
-| Stack | One file / test | Quiet full run |
-|---|---|---|
-| Vitest | `vitest run path/to/file.test.ts -t "name"` | `vitest run --reporter=dot` |
-| Jest | `jest path/to/file -t "name"` | `jest --silent` |
-| Playwright | `playwright test tests/x.spec.ts -g "name" --reporter=line` | `playwright test --reporter=line` |
-| PHPUnit / Laravel | `php artisan test --filter=TestName` or `vendor/bin/phpunit --filter TestName` | `php artisan test --compact` (or `--parallel` if configured) |
-| Pest | `vendor/bin/pest --filter "name"` | `vendor/bin/pest --compact` |
-| pytest | `pytest path::test_name -q` | `pytest -q -x` |
-| Go | `go test ./pkg/... -run TestName` | `go test ./... 2>&1 \| tail -n 40` |
-| Rust | `cargo test test_name` | `cargo test -q` |
+## Targeted runs
+Most test tools can run one file, one test by name, or only the tests related to a change. Use that while iterating. For the full run, choose a short summary report and stop at the first failure when the tool supports it.
 
 ## Writing tests
 - Regression first for bugs: failing test → fix → passing test.

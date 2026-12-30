@@ -1,8 +1,8 @@
 {
   "name": "cek",
   "displayName": "CEK Engineering Kit",
-  "version": "1.0.4",
-  "description": "Model-routed specialist agents for Claude Code (Opus, Sonnet, Haiku) with skills for UI/UX, security, testing, debugging, architecture and per-project memory. Markdown only: no hooks, no scripts.",
+  "version": "1.0.5",
+  "description": "Model-routed specialist agents for Claude Code (Opus, Sonnet, Haiku) with skills for UI/UX, security, testing, debugging, architecture and per-project memory. Markdown only.",
   "author": {
     "name": "Izzatiy"
   },

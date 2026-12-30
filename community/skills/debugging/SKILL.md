@@ -10,14 +10,13 @@ description: "Systematic root-cause debugging with efficient log and stack-trace
 - Check project memory for known bugs (`docs/memory/PROJECT-STATUS.md`) before investigating.
 
 ## 2. Triage output efficiently
-- Never print a whole log. Extract the first real failure:
-  `grep -n -E "error|exception|fail|fatal|panic|traceback|denied|refused" <log> | head -n 50`, then `sed -n '<start>,<end>p' <log>` around the first hit.
+- Never print a whole log. Search it for the first line that reports an error, failure or denial, then read a small window around that line.
 - The first error is usually the cause; later errors are often cascades.
 - Stack traces: find the deepest frame in project code (skip framework/vendor frames).
 - For long logs or many files, delegate extraction to `cek:code-explorer` (Haiku) with a precise question.
 
 ## 3. Isolate
-- Narrow scope: smallest input, single test (`-t`, `--filter`, `-k`), bisect recent changes (`git log --oneline -15 -- <path>`, `git bisect` when the regression window is unclear).
+- Narrow scope: smallest input, a single test, the recent changes to the failing path. Bisect the history when it is unclear which change caused a regression.
 - Check recent diffs to the failing area before reading unrelated code.
 
 ## 4. Hypothesize and test
