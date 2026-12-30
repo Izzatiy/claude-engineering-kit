@@ -14,6 +14,8 @@ so **every release must bump `version`**.
 
 1. Change, then `scripts/validate.sh` (validator, unit tests, shellcheck, `claude plugin validate`).
 2. `python3 scripts/render_docs.py --write` if routing, policy, settings or pins changed.
+   Then `python3 scripts/build_community.py --write` if agents, skills or templates changed or `version` was bumped:
+   it regenerates `community/`, the folder submitted to Anthropic's plugin directory (plugin path `community`).
 3. Bump `version` in `.claude-plugin/plugin.json`, add a CHANGELOG entry, re-render (`CEK_VERSION`).
 4. Commit on a branch and open a pull request to `main`. `main` is protected by the `protect-main` ruleset: the
    `validate` check must pass, and direct pushes, force pushes and deletion are blocked. Merge, then create the

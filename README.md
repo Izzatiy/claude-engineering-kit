@@ -100,6 +100,7 @@ skills/           12 skills (SKILL.md + references/scripts loaded on demand)
 hooks/            hooks.json
 config/           model-routing.json (source of truth), CLAUDE.md (policy), settings.json (deny rules), third-party.json (pins)
 scripts/          setup-cloud.sh, setup-local.sh, install-tools.sh, validate.sh, update.sh, uninstall.sh, hooks/, lib/, …
+community/        Markdown-only edition for Anthropic's plugin directory (generated; no hooks or scripts)
 templates/        project CLAUDE.md and docs/memory templates
 evals/            7 scenario cases for `claude plugin eval`
 tests/            unit tests (stdlib unittest)
