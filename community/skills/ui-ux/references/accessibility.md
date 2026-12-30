@@ -9,4 +9,4 @@
 - Color: contrast rules in `visual-quality.md`; never convey meaning by color alone.
 - Motion: honor `prefers-reduced-motion`; no flashing > 3 times per second.
 - Dynamic updates (toasts, async results): polite live regions.
-- Test: keyboard-only pass; run axe-core through the project's test setup if it is already a dependency.
+- Test: keyboard-only pass; run automated accessibility checks if the project already has them.

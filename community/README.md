@@ -4,7 +4,7 @@ Specialist agents and engineering skills for Claude Code. Each agent is pinned t
 for searching, Sonnet for implementation and code review, Opus for security review and architecture decisions. Simple
 tasks stay in your main session.
 
-The plugin contains only Markdown instructions. It has no hooks, scripts or servers, and it starts nothing by itself.
+The plugin contains only Markdown instructions. It contains no programs or servers, and it starts nothing by itself.
 
 ## What you get
 
@@ -23,8 +23,9 @@ Skills Claude loads when they are relevant: `ui-ux`, `security`, `testing`, `deb
 
 Commands you run yourself:
 
-- `/cek:init-project` creates a short project guide and `docs/memory/` files in the current repository. It never
-  overwrites a file; add `--dry-run` to see the plan first.
+- `/cek:init-project` creates a short project guide and other memory files in `docs/memory/` in the current
+  repository. It never overwrites a file; `/cek:init-project preview` shows the plan first. To have Claude read this
+  memory in every session, point to `docs/memory/MEMORY.md` from your own project instructions.
 - `/cek:profile` with `eco`, `balanced` or `deep` sets how much review and delegation Claude uses in this session.
 
 ## Example prompts
@@ -45,12 +46,12 @@ Full text: [privacy policy](PRIVACY.md).
 
 | Problem | Fix |
 |---|---|
-| The agents or commands are missing | Run `/reload-plugins`, then check that `cek` is listed as installed in `/plugin` |
+| The agents or commands are missing | Start a new session, then check that `cek` is turned on in your plugin list |
 | Claude does not use an agent | Name it in your request, for example "use cek:code-explorer". Small tasks are deliberately done directly |
 | An agent's model is not available on your plan | Ask Claude to do the task in the main session instead |
 
 Questions and bug reports: [GitHub issues](https://github.com/Izzatiy/claude-engineering-kit/issues). The same
-repository has a full edition that adds hooks and setup tools. Install one edition, not both.
+repository has a full edition with extra automation. Use one edition, not both.
 
 ## License
 

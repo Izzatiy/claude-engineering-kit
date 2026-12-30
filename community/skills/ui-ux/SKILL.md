@@ -5,11 +5,11 @@ description: "UI/UX workflow: design-system reuse, layout, typography, colour, a
 
 # UI/UX engineering workflow
 
-Respect the project's existing brand and design system. This workflow is technology-agnostic; stack notes are in `references/stacks.md`. If the official `frontend-design` skill is installed, use it for aesthetic direction on new visual designs; this skill governs process, consistency and quality gates.
+Respect the project's existing brand and design system. This workflow is technology-agnostic; stack notes are in `references/stacks.md`. If the official `frontend-design` skill is available, use it for aesthetic direction on new visual designs; this skill governs process, consistency and quality gates.
 
 ## 1. Discover before designing (always)
 - Read `docs/memory/DESIGN-SYSTEM.md` if it exists.
-- Find tokens and primitives: Tailwind config / CSS variables / theme files, the component directory, icon set, layout primitives. See `references/design-system-discovery.md` for exact search commands.
+- Find tokens and primitives: Tailwind config / CSS variables / theme files, the component directory, icon set, layout primitives. See `references/design-system-discovery.md` for what to search for.
 - Find 1–2 existing screens closest to the requested one and mirror their structure.
 - Small fix (alignment, spacing, color)? Locate the component, change the minimum, using existing tokens. Skip steps 2–3.
 

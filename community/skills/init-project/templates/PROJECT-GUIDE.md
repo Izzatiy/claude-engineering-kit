@@ -6,9 +6,8 @@
 - TODO: languages, frameworks and versions (e.g. React 19 + Vite + TypeScript + Tailwind; Laravel 12 / PHP 8.3; MySQL 8)
 
 ## Commands
-- Install: `TODO`
 - Dev server: `TODO`
-- Tests (targeted): `TODO` (e.g. `vitest run path/to/file.test.ts`, `php artisan test --filter=Name`)
+- Tests (targeted): `TODO`
 - Tests (full): `TODO`
 - Lint / types: `TODO`
 - Build: `TODO`
@@ -26,5 +25,5 @@ Update `docs/memory/PROJECT-STATUS.md` and `docs/memory/DECISIONS.md` after sign
 Never store secrets or personal data in these files.
 
 ## Safety
-- Production deploys, data migrations on shared databases and destructive git operations require explicit approval.
-- Secrets live in TODO (e.g. `.env`, never committed).
+- Production deploys, data migrations on shared databases and destructive version-control operations require explicit approval.
+- Secrets live in TODO (where they come from, never the values).

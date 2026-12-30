@@ -17,26 +17,21 @@ Principle: the least expensive model that completes the task reliably, with as l
 
 Never plan, write an ADR or run a review for a simple, clear task: those steps cost more than the task. Planning is for multi-step work whose approach is genuinely uncertain.
 
-Run independent subtasks in parallel (several Agent calls in one message). Do not chain agents whose outputs you could produce directly.
+Run independent subtasks in parallel. Do not chain agents whose outputs you could produce directly.
 
-## Agent table (generated from config/model-routing.json)
-<!-- BEGIN GENERATED: routing-table -->
+## Agent table
 | Agent | Model | Effort | Tools |
 |---|---|---|---|
-| `cek:architect` | opus | high | read-only+bash |
+| `cek:architect` | opus | high | read, search, run commands |
 | `cek:backend-developer` | sonnet | medium | full |
-| `cek:code-explorer` | haiku | low | read-only+bash |
-| `cek:code-reviewer` | sonnet | high | read-only+bash |
+| `cek:code-explorer` | haiku | low | read, search, run commands |
+| `cek:code-reviewer` | sonnet | high | read, search, run commands |
 | `cek:frontend-developer` | sonnet | medium | full |
-| `cek:security-auditor` | opus | high | read-only+bash |
+| `cek:security-auditor` | opus | high | read, search, run commands |
 | `cek:test-engineer` | sonnet | medium | full |
-<!-- END GENERATED: routing-table -->
 
 ## Per-invocation overrides
-When starting a subagent you may pass a `model` alias (`haiku`, `sonnet`, `opus`, `fable`) or an `effort` level for that invocation only. Raise effort for a genuinely hard instance; never pass `fable` without the user's explicit approval in this conversation (it can bill usage credits).
-
-## Advisor (optional, off by default)
-`/advisor opus` lets a Sonnet or Haiku main session consult Opus at decision points; on an Opus 5.5 main model only Fable or Opus can advise. Advisor tokens count toward plan limits; a Fable advisor can bill usage credits. Enable only when the user asks.
+When delegating you may choose a `model` alias (`haiku`, `sonnet`, `opus`, `fable`) or an `effort` level for that invocation only. Raise effort for a genuinely hard instance; never pass `fable` without the user's explicit approval in this conversation (it can bill usage credits).
 
 ## Briefing template
 ```

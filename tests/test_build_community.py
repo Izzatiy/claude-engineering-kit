@@ -22,7 +22,8 @@ class CommunityEdition(unittest.TestCase):
 
     def test_lint_catches_violations(self):
         for name, text in {"a.md": "run `npx foo`", "b.md": "#!/bin/sh\n", "c.md": "node scripts/x.mjs",
-                           "CLAUDE.md": "ok", "d.sh": "echo"}.items():
+                           "CLAUDE.md": "ok", "d.sh": "echo", "e.md": "use `tool --quiet`",
+                           "f.md": "edit CLAUDE.md", "g.md": "read $TOKEN", "h.md": "npm"}.items():
             self.assertTrue(bc.lint({name: text.encode()}), name)
 
     def test_frontmatter_filter_drops_nested_lines(self):

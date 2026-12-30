@@ -10,7 +10,7 @@ no telemetry and no analytics, and it sends nothing to its author or to any thir
 - **Your project files.** When you use an agent or a skill, Claude Code reads and edits files in your project, with
   its normal permission prompts. The plugin's author never receives them.
 - **Project memory.** `/cek:init-project` and the memory skill can create or update Markdown files in your own
-  repository: a root project guide and `docs/memory/`. You review, commit and delete them yourself. The skills tell
+  repository, in `docs/memory/`. You review, commit and delete them yourself. The skills tell
   Claude never to write secrets or personal data there.
 
 Your use of Claude Code itself, including what is sent to Anthropic, is covered by Anthropic's own terms and privacy

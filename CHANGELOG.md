@@ -4,10 +4,14 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-30
+
 ### Added
 - `community/`: a Markdown-only edition (7 agents, 11 skills, no hooks or scripts) for Anthropic's plugin directory,
   which accepts hooks and scripts only from Verified organizations. `scripts/build_community.py` generates it from the
-  kit, and the unit tests fail when it is out of date. The full kit is unchanged.
+  kit, and the unit tests fail when it is out of date. The full kit's behaviour is unchanged.
+- The community edition contains no commands, package manager names or settings-file names, which the directory
+  refuses in plain text. Its `/cek:init-project` writes only inside `docs/memory/` and never touches `CLAUDE.md`.
 
 ## [1.0.4] - 2026-12-30
 
